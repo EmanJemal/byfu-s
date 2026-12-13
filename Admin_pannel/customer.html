@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Customer Details</title>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+    <link href="customer.css" rel="stylesheet">
+</head>
+
+<body>
+
+<h2>Customer Details</h2>
+
+<div id="customerInfo"></div>
+<div id="products"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script> 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+
+<script>
+      const firebaseConfig = {
+        apiKey: "AIzaSyBSncXH9TG_q9VyJcn377j7YKESFC-KChI",
+        authDomain: "byd-furniture-36585.firebaseapp.com",
+        databaseURL: "https://byd-furniture-36585-default-rtdb.firebaseio.com",
+        projectId: "byd-furniture-36585",
+        storageBucket: "byd-furniture-36585.firebasestorage.app",
+        messagingSenderId: "133527815399",
+        appId: "1:133527815399:web:8ef671206d0478824ece42",
+        measurementId: "G-FLTWX2E8WX"
+      };
+    
+
+      firebase.initializeApp(firebaseConfig);
+      const db = firebase.database();
+    const auth = firebase.auth();
+
+auth.onAuthStateChanged((user) => {
+  if (!user) {
+    // If not signed in, redirect to login
+    window.location.href = "../loginpage.html";
+  }
+});
+
+
+
+const params = new URLSearchParams(window.location.search);
+const customerName = (params.get("id") || "").toLowerCase();
+
+let productMap = {};
+
+// STEP 1: Load products first and build lookup map
+db.ref("products").once("value").then(prodSnap => {
+  const products = prodSnap.val() || {};
+
+  Object.values(products).forEach(p => {
+    if (p.code) {
+      productMap[p.code] = p; // best match (recommended)
+    }
+  });
+
+  // STEP 2: Load purchases
+  return db.ref("purchases").once("value");
+}).then(snapshot => {
+  const data = snapshot.val() || {};
+
+  let html = "";
+  let customerInfoSet = false;
+
+  Object.values(data).forEach(purchase => {
+    const name = (purchase.customerName || "").toLowerCase();
+
+    if (name !== customerName) return;
+
+    if (!customerInfoSet) {
+      document.getElementById("customerInfo").innerHTML = `
+        <h3>${purchase.customerName}</h3>
+        <p>Seller: ${purchase.nameofseller || ""}</p>
+      `;
+      customerInfoSet = true;
+    }
+
+    const products = purchase.products || {};
+
+    Object.values(products).forEach(p => {
+
+      // 🔥 ALWAYS MATCH BY CODE (NOT NAME)
+      const product = productMap[p.code] || {};
+
+      // 🔥 IMAGE HANDLING
+      const image = product.image?.startsWith("AgA")
+        ? `https://byfu-production-fe07.up.railway.app/telegram-image/${product.image}`
+        : (product.image?.startsWith("http")
+            ? product.image
+            : null);
+
+      html += `
+        <div style="border:1px solid #ddd; padding:10px; margin:10px; display:flex; gap:10px; align-items:center;">
+
+          ${image ? `<img src="${image}" width="100" height="100" style="object-fit:cover; border-radius:8px"/>` : ""}
+
+          <div>
+            <h4>${p.name}</h4>
+            <p>Qty: ${p.qty}</p>
+            <p>Price: ${p.price}</p>
+            <p>Code: ${p.code || ""}</p>
+            <p>Date: ${purchase.date || ""}</p>
+          </div>
+
+        </div>
+      `;
+    });
+  });
+
+  document.getElementById("products").innerHTML = html;
+});
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>User Page</title>
+  <link rel="stylesheet" href="../common/header.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet" />
+  <script src="https://kit.fontawesome.com/a9dbad3c27.js" crossorigin="anonymous"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+  <script src="../common/common.js"></script>
+  <style>
+    body {
+  font-family: 'Poppins', sans-serif;
+  background: #f9fafb;
+  margin: 0;
+  padding: 20px;
+  color: #333;
+}
+
+        .card {
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+        padding: 25px 30px;
+        margin-bottom: 25px;
+        max-width: 900px;
+        margin-left: auto;
+        margin-right: auto;
+        }
+
+        h1, h2, h3 {
+        color: #222;
+        margin-bottom: 15px;
+        font-weight: 600;
+        }
+
+        p {
+        font-size: 16px;
+        margin: 8px 0;
+        line-height: 1.4;
+        }
+
+        .products-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 100px;
+        }
+
+        .product-item {
+        background: #f0f4f8;
+        border-radius: 8px;
+        padding: 15px 20px;
+        flex: 1 1 250px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .product-item h3 {
+        font-size: 18px;
+        margin-bottom: 8px;
+        color: #0056b3;
+        }
+
+        .product-item .choice {
+        font-weight: 400;
+        color: #555;
+        font-style: italic;
+        font-size: 14px;
+        }
+
+        .screenshots-list {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+        }
+
+        .screenshot-id {
+        background: #e2e8f0;
+        border-radius: 6px;
+        padding: 10px 15px;
+        font-weight: 600;
+        color: #1e293b;
+        box-shadow: inset 0 0 5px rgba(0,0,0,0.1);
+        cursor: default;
+        user-select: text;
+        font-size: 14px;
+        min-width: 100px;
+        text-align: center;
+        }
+        .product-image{
+          height: auto;
+        }
+        .actions {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        margin-top: 20px;
+        }
+
+        .btn {
+        cursor: pointer;
+        padding: 12px 25px;
+        border-radius: 8px;
+        border: none;
+        font-weight: 600;
+        font-size: 16px;
+        transition: background-color 0.25s ease;
+        }
+
+        .delete-btn {
+        background-color: #e53e3e;
+        color: white;
+        }
+
+        .delete-btn:hover {
+        background-color: #c53030;
+        }
+
+        .edit-btn {
+        background-color: #3182ce;
+        color: white;
+        }
+
+        .edit-btn:hover {
+        background-color: #2b6cb0;
+        }
+        .screenshots-list {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 20px;
+          justify-content: flex-start;
+          align-items: flex-start;
+        }
+
+        .screenshots-list img {
+          width: 300%;
+          max-width: 800px;
+          height: auto;
+          border-radius: 10px;
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+          object-fit: contain;
+          transition: transform 0.2s ease-in-out;
+        }
+
+        .screenshots-list img:hover {
+          transform: scale(5);
+          cursor: zoom-in;
+        }
+
+
+        @media (max-width: 600px) {
+        .products-list {
+            flex-direction: column;
+        }
+
+        .product-item {
+            flex: 1 1 100%;
+        }
+        }
+
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div></div>
+    <img src="../byd.png" alt="BYD Furniture Logo" class="logo" />
+    <div></div>
+  </header>
+    
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script> <!-- ADD THIS LINE -->
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBSncXH9TG_q9VyJcn377j7YKESFC-KChI",
+      authDomain: "byd-furniture-36585.firebaseapp.com",
+      databaseURL: "https://byd-furniture-36585-default-rtdb.firebaseio.com",
+      projectId: "byd-furniture-36585",
+      storageBucket: "byd-furniture-36585.appspot.com",
+      messagingSenderId: "133527815399",
+      appId: "1:133527815399:web:8ef671206d0478824ece42"
+    };
+  
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+ 
+const auth = firebase.auth();
+
+auth.onAuthStateChanged((user) => {
+  if (!user) {
+    // If not signed in, redirect to login
+    window.location.href = "../loginpage.html";
+  }
+});
+
+    const data = JSON.parse(localStorage.getItem("selectedPurchase"));
+    const purchaseKey = data?.key;
+
+    if (!data) {
+      document.body.innerHTML += "<h2>No client data found</h2>";
+    } else {
+      db.ref("products").once("value").then(snapshot => {
+        const allProducts = snapshot.val() || {};
+        const codeToImage = {};
+  
+        // Build a map from product code → image
+        Object.values(allProducts).forEach(prod => {
+          if (prod.code && prod.image) {
+            codeToImage[prod.code] = prod.image;
+          }
+        });
+  
+        const container = document.createElement("div");
+        container.style.padding = "20px";
+  
+        container.innerHTML = `
+          <section class="client-info card">
+              <h1>Client Information</h1>
+              <p><strong>Name:</strong> ${data.customerName}</p>
+              <p><strong>Tin Number:</strong> ${data.tinNumber || "N/A"}</p>
+              <p><strong>Cash:</strong> ${data.cash || "0"}</p>
+              <p><strong>dube:</strong> ${data.dube || "0"}</p>
+              <p><strong>Qabd:</strong> ${data.overallQabd || "0"}</p>
+              <p><strong>Full Payment:</strong> ${data.fullPayment ? "Yes" : "No"}</p>
+              <p><strong>Mobile Bank:</strong> ${data.mobileBank ? "Yes" : "No"}</p>
+              <p><strong>Full Set:</strong> ${data.fullSet ? "Yes" : "No"}</p>
+              <p><strong>Dealer Name:</strong> ${data.nameofseller || "N/A"}</p>
+              <p><strong>Date:</strong> ${new Date(data.date).toLocaleString()}</p>
+          </section>
+  
+          <section class="products card">
+            <h2>Purchased Products</h2>
+            <div class="products-list">
+              ${data.products.map(p => {
+                const imageId = codeToImage[p.code];
+                const imageUrl = imageId ? `https://byfu-production-fe07.up.railway.app/telegram-image/${imageId}` : '../products/placeholder.jpg';
+  
+                return `
+                  <div class="product-item">
+                    <img src="${imageUrl}" alt="${p.name}" class="product-image" style="max-width: 100%; border-radius: 8px;" />
+                    <div class="product-details">
+                      <h3>${p.name} <span class="choice">(${p.choice})</span></h3>
+                      <p><strong>Quantity:</strong> ${p.qty}</p>
+                      <p><strong>Price:</strong> ${p.price} Birr</p>
+                      ${p.qabd ? `<p><strong>Qabd (Paid):</strong> ${p.qabd} Birr</p>` : ''}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+  
+        <section class="screenshots card">
+          <h2>Payment Screenshots</h2>
+          <div class="screenshots-list">
+            <p>Loading screenshots...</p>
+          </div>
+        </section>
+
+
+
+  
+          <section class="actions card">
+            <button class="btn delete-btn">Delete Purchase</button>
+            <button class="btn edit-btn">Edit Payment</button>
+          </section>
+        `;
+  
+        
+        document.body.appendChild(container);
+
+        const screenshotIds = data.screenshotIds || [];
+        const screenshotsList = container.querySelector(".screenshots-list");
+        screenshotsList.innerHTML = ""; // Clear static HTML if any
+
+        screenshotIds.forEach(id => {
+          db.ref(`Screenshot_id/${id}/image`).once("value").then(snap => {
+            const imageId = snap.val();
+            const img = document.createElement("img");
+
+            if (imageId) {
+              img.src = `https://byfu-production-fe07.up.railway.app/telegram-image/${imageId}`;
+            } else {
+              img.src = "../products/placeholder.jpg";
+            }
+
+            img.alt = `Screenshot ${id}`;
+            img.style.maxWidth = "200px";
+            img.style.borderRadius = "8px";
+            img.style.boxShadow = "0 2px 6px rgba(0,0,0,0.2)";
+            img.title = id;
+
+            // After appending the container to the body
+            document.body.appendChild(container);
+
+            // ✅ Move your edit button logic here
+            container.querySelector(".edit-btn").addEventListener("click", (e) => {
+            const isSave = e.target.textContent === "Save Changes";
+
+            if (isSave) {
+              const updatedData = {
+                customerName: document.querySelector("input[name='customerName']").value || data.customerName,
+                tinNumber: document.querySelector("input[name='tinNumber']").value,
+                cash: document.querySelector("input[name='cash']").value,
+                dube: document.querySelector("input[name='dube']").value,
+                overallQabd: document.querySelector("input[name='qabd']").value,
+                fullPayment: document.querySelector("input[name='fullPayment']").value.toLowerCase() === "yes",
+                mobileBank: document.querySelector("input[name='mobileBank']").value.toLowerCase() === "yes",
+                fullSet: document.querySelector("input[name='fullSet']").value.toLowerCase() === "yes",
+                nameofseller: document.querySelector("input[name='dealerName']").value,
+                date: document.querySelector("input[name='date']").value || data.date,
+              };
+
+              // Add product data if checkbox is checked
+              const addProduct = document.getElementById("addProductToggle").checked;
+              if (addProduct) {
+                const newProduct = {
+                  code: document.querySelector("input[name='productCode']").value,
+                  qty: document.querySelector("input[name='productQty']").value,
+                  price: document.querySelector("input[name='productPrice']").value,
+                  choice: document.querySelector("select[name='productChoice']").value,
+                  name: "New Product" // you can customize this if needed
+                };
+                updatedData.products = [...data.products, newProduct];
+              }
+
+              // Add screenshot ID if checked
+              const addScreenshot = document.getElementById("addScreenshotToggle").checked;
+              if (addScreenshot) {
+                const screenshotId = document.querySelector("input[name='screenshotId']").value;
+                updatedData.screenshotIds = [...(data.screenshotIds || []), screenshotId];
+              }
+
+              db.ref("purchases/" + data.key).update(updatedData).then(() => {
+                alert("Purchase updated!");
+                location.reload(); // or redirect
+              }).catch((err) => {
+                console.error("Update failed", err);
+              });
+
+              return;
+            }
+
+            // Switch to edit mode
+            const clientInfoSection = container.querySelector(".client-info");
+            clientInfoSection.innerHTML = `
+              <h1>Edit Client Information</h1>
+              <label>Name: <input name="customerName" type="text" placeholder="${data.customerName}" /></label><br>
+              <label>Tin Number: <input name="tinNumber" type="text" placeholder="${data.tinNumber || ''}" /></label><br>
+              <label>Cash: <input name="cash" type="text" placeholder="${data.cash || '0'}" /></label><br>
+              <label>Dube: <input name="dube" type="text" placeholder="${data.dube || '0'}" /></label><br>
+              <label>Qabd: <input name="qabd" type="text" placeholder="${data.overallQabd || '0'}" /></label><br>
+              <label>Full Payment: <input name="fullPayment" type="text" placeholder="${data.fullPayment ? 'Yes' : 'No'}" /></label><br>
+              <label>Mobile Bank: <input name="mobileBank" type="text" placeholder="${data.mobileBank ? 'Yes' : 'No'}" /></label><br>
+              <label>Full Set: <input name="fullSet" type="text" placeholder="${data.fullSet ? 'Yes' : 'No'}" /></label><br>
+              <label>Dealer Name: <input name="dealerName" type="text" placeholder="${data.nameofseller || ''}" /></label><br>
+              <label>Date: <input name="date" type="text" placeholder="${new Date(data.date).toLocaleString()}" /></label><br>
+
+              <label><input type="checkbox" id="addProductToggle" /> Add New Product</label><br>
+              <div id="newProductFields" style="display: none;">
+                <label>Code: <input name="productCode" type="text" /></label><br>
+                <label>Quantity: <input name="productQty" type="text" /></label><br>
+                <label>Price: <input name="productPrice" type="text" /></label><br>
+                <label>Store or Suq: 
+                  <select name="productChoice">
+                    <option value="store">Store</option>
+                    <option value="suq">Suq</option>
+                  </select>
+                </label><br>
+              </div>
+
+              <label><input type="checkbox" id="addScreenshotToggle" /> Add Screenshot ID</label><br>
+              <div id="screenshotField" style="display: none;">
+                <label>Screenshot ID: <input name="screenshotId" type="text" /></label><br>
+              </div>
+            `;
+
+            document.getElementById("addProductToggle").addEventListener("change", (e) => {
+              document.getElementById("newProductFields").style.display = e.target.checked ? "block" : "none";
+            });
+
+            document.getElementById("addScreenshotToggle").addEventListener("change", (e) => {
+              document.getElementById("screenshotField").style.display = e.target.checked ? "block" : "none";
+            });
+
+            const editBtn = container.querySelector(".edit-btn");
+            editBtn.textContent = "Save Changes";
+          });
+
+            screenshotsList.appendChild(img);
+          }).catch(error => {
+            console.error("Error loading screenshot image:", id, error);
+          });
+        });
+
+ 
+        
+      });
+    }
+  
+  </script>
+  
+</body>
+</html>

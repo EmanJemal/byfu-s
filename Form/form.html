@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>User Page</title>
+  <link rel="stylesheet" href="../common/header.css">
+  <link rel="stylesheet" href="form.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet" />
+  <script src="https://kit.fontawesome.com/a9dbad3c27.js" crossorigin="anonymous"></script>
+
+</head>
+<body>
+
+  <header class="header">
+    <div></div>
+    <img src="../byd.png" alt="BYD Furniture Logo" class="logo" />
+    <div></div>
+  </header>
+
+  <form class="form-1" id="userForm">
+
+    <!-- LEFT COLUMN (div 1) -->
+    <div>
+      <h1 class="title">Information</h1>
+  
+      <div class="customer-name">
+        <h3>Customer Name</h3>
+        <input type="text" id="customerName" class="text-number" name="customerName">
+      </div>
+  
+      <!--<div class="Tin-Number">
+        <h3>Tin Number</h3>
+        <input type="number" id="tinNumber" class="text-number" name="tinNumber">
+      </div>-->
+
+      <div class="dube">
+        <h3>ዱቤ</h3>
+        <input type="number" id="dube" class="text-number" name="dube">
+      </div>
+      
+  
+      <div class="Full-Half-Payment">
+        <h3 style="display: inline-block;">Full Payment</h3>
+        <input type="checkbox" id="fullPayment" class="checkbox" checked name="fullPayment">
+        <div id="overallQabdContainer" style="display:none;">
+          <h3>Qabd (Partial Payment)</h3>
+          <input type="number" id="overallQabd" class="text-number" placeholder="Enter paid amount">
+        </div>
+        
+      </div>
+  
+      <!-- ✅ This is where products should load -->
+      <div id="loader" style="display: flex; justify-content: center; align-items: center; height: 60vh;">
+        <iframe src="https://lottie.host/embed/0a2e16ad-d163-4be1-8c79-31a912d3893e/efW07Kdq39.lottie" 
+                style="width: 300px; height: 300px; border: none;"></iframe>
+      </div>
+      <div id="productContainer">     <!-- 🔁 Loader added -->
+      </div>
+      
+      <h3 id="expectedPaymentLabel">
+        Total Ammount: <span id="totalDisplay">0</span> Birr
+      </h3>
+      <h3 id="paidLine" style="display:none;">
+        Total Payment Paid: <span id="paidQabd">0</span> Birr
+      </h3>
+      
+      
+    </div>
+  
+    <!-- RIGHT COLUMN (div 2) -->
+    <div>
+      <div class="Cash-Mobile">
+        <h3 style="display: inline-block;">Mobile bank</h3>
+        <input type="checkbox" checked id="mobileBank" class="checkbox" name="mobileBank">
+      </div>
+
+      <div class="full-set">
+        <h3>Note</h3>
+        <div id="note-div">
+          <input type="text" class="text-number note-input" placeholder="Note" id="note" />
+        </div>
+          <h3>ኬት ነው የመጡት</h3>
+        <div id="funnel-div">
+          <input type="text" class="text-number note-input" placeholder="Tiktok, instagram" id="funnel" />
+        </div>
+      </div>
+  
+      <div class="custom-date">
+        <h3 style="display: inline-block;">Today</h3>
+        <input type="checkbox" id="todayCheck" class="checkbox">
+        
+        <div id="datePickerWrapper" style="display:none; margin-top: 10px;">
+          <label for="customDate">Select Date:</label>
+          <input type="text" id="customDate" placeholder="yyyy-mm-dd" class="text-number">
+        </div>
+      </div>
+
+      <div class="cash-amt">
+        <h3>Cash</h3>
+        <div id="cash-amt">
+          <input type="number" class="text-number note" placeholder="በ Cash ስንት ብር ገባ" id="cashAmount" />
+        </div>
+      </div>
+
+
+<div class="mobile-bank">
+  <h3>Mobile Bank</h3>
+
+  <label><input type="checkbox" class="bankCheck" data-bank="cbe">ንግድ Bank</label>
+  <label><input type="checkbox" class="bankCheck" data-bank="Abysiniya">Abysiniya Bank</label>
+  <label><input type="checkbox" class="bankCheck" data-bank="Awash">Awash Bank</label>
+  <label><input type="checkbox" class="bankCheck" data-bank="Dashn">Dashn Bank</label>
+  <label><input type="checkbox" class="bankCheck" data-bank="Oromia">Oromia Bank</label>
+  <label><input type="checkbox" class="bankCheck" data-bank="Buna">Buna Bank</label>
+  <label><input type="checkbox" class="bankCheck" data-bank="Abay">Abay Bank</label>
+  <label><input type="checkbox" class="bankCheck" data-bank="ህብርት">ህብርት Bank</label>
+  <label><input type="checkbox" class="bankCheck" data-bank="ብርሃን">ብርሃን Bank</label>
+  <div id="bankInputs"></div>
+</div>
+
+      <div class="Payment-screenshot">
+        <h3>Payment Screenshot IDs</h3>
+        <div id="screenshotInputs">
+          <input type="text" class="text-number screenshot-id" placeholder="Screenshot ID" />
+        </div>
+        <button type="button" id="addScreenshotId" class="action-btn">➕ Add Screenshot ID</button>
+        <div id="screenshotPreview" style="margin-top: 10px;"></div>
+      </div>
+
+      <div class="bot-code">
+        <h3>sifan_or_samhar</h3>
+        <input type="text" id="sifan_or_samhar" class="text-number" name="sifan_or_samhar" placeholder="sifan_or_samhar">
+        <button type="submit" class="submit-btn">Submit</button>
+      </div>
+    </div>
+  
+  </form>
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script> <!-- ADD THIS LINE -->
+
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBSncXH9TG_q9VyJcn377j7YKESFC-KChI",
+      authDomain: "byd-furniture-36585.firebaseapp.com",
+      databaseURL: "https://byd-furniture-36585-default-rtdb.firebaseio.com",
+      projectId: "byd-furniture-36585",
+      storageBucket: "byd-furniture-36585.appspot.com",
+      messagingSenderId: "133527815399",
+      appId: "1:133527815399:web:8ef671206d0478824ece42"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+ 
+const auth = firebase.auth();
+
+auth.onAuthStateChanged((user) => {
+  if (!user) {
+    // If not signed in, redirect to login
+    window.location.href = "../loginpage.html";
+  }
+});
+
+    const productContainer = document.getElementById('productContainer');
+    const totalDisplay = document.getElementById('totalDisplay');
+    const selectedProducts = JSON.parse(localStorage.getItem('selectedProducts') || '[]');
+
+    function updateTotal() {
+  let total = 0;
+  selectedProducts.forEach((_, i) => {
+    const price = parseFloat(document.querySelector(`[name=productAmt${i}]`)?.value || 0);
+    total += isNaN(price) ? 0 : price;
+  });
+
+  const isFull = document.getElementById('fullPayment').checked;
+  const totalLabel = document.getElementById('expectedPaymentLabel');
+  const totalDisplay = document.getElementById('totalDisplay');
+
+  totalDisplay.textContent = total.toLocaleString();
+  totalLabel.childNodes[0].textContent = isFull ? "Total Ammount: " : "Expected Payment: ";
+
+  // Update qabd line
+  const qabdInput = document.getElementById('overallQabd');
+  const paidSpan = document.getElementById('paidQabd');
+  if (qabdInput && paidSpan) {
+    const qabdValue = parseFloat(qabdInput.value) || 0;
+    paidSpan.textContent = qabdValue.toLocaleString();
+  }
+}
+
+    const usersContainer = document.getElementById("productContainer");
+    const loader = document.getElementById("loader");
+    function showLoader() {
+      loader.style.visibility = "visible";
+      loader.style.opacity = "1";
+      usersContainer.style.visibility = "hidden";
+      usersContainer.style.opacity = "0";
+    }
+
+    function hideLoader() {
+      loader.style.visibility = "hidden";
+      loader.style.opacity = "0";
+      loader.style.height="0"
+      usersContainer.style.visibility = "visible";
+      usersContainer.style.opacity = "1";
+    }
+
+    // Show loader immediately
+    showLoader();
+
+    function updateTotalQabd() {
+    const isFull = document.getElementById('fullPayment').checked;
+    const container = document.getElementById('qabdTotalContainer');
+    const totalSpan = document.getElementById('totalQabd');
+
+    if (isFull) {
+      container.style.display = 'none';
+      return;
+    }
+
+    let total = 0;
+    selectedProducts.forEach((_, i) => {
+      const value = parseFloat(document.querySelector(`[name=productQabd${i}]`)?.value || 0);
+      if (!isNaN(value)) total += value;
+    });
+
+    totalSpan.textContent = total.toLocaleString();
+    container.style.display = 'block';
+  }
+
+
+    selectedProducts.forEach((p, index) => {
+      db.ref(`products/${p.id}`).once('value').then(snapshot => {
+        const productData = snapshot.val();
+        const image = productData?.image?.startsWith("AgA")
+          ? `https://byfu-production-fe07.up.railway.app/telegram-image/${productData.image}`
+          : (productData?.image?.startsWith("http")
+              ? productData.image
+              : "../products/placeholder.jpg");
+
+              const storeNames = {
+                store: "Store",
+                suq: "Suq",
+                phoenix_suq: "Phoenix",
+                store_72: "Store 72",
+                store_49: "Store 49",
+                bulbula: "Bulubula",
+                store_extra: "Store Extra"
+              };
+        const productDiv = document.createElement('div');
+        productDiv.classList.add('product');
+        productDiv.innerHTML = `
+          <div class="Qabd">
+            <img src="${image}" alt="${p.name}" />
+            <h3>${p.name} (${storeNames[p.choice] || p.choice})</h3>
+            <input type="number" class="text-number" name="productQty${index}" placeholder="Quantity" required>
+          </div>
+          <div class="amt">
+            <h3>Amount In Birr</h3>
+            <input type="number" class="text-number" name="productAmt${index}" placeholder="Price" required>
+          </div>
+        `;
+        productContainer.appendChild(productDiv);
+        hideLoader();
+        productDiv.querySelector(`[name=productAmt${index}]`).addEventListener('input', updateTotal);
+      });
+    });
+
+    // ─── Screenshot ID Section ───────────────────────────
+    const screenshotInputsDiv = document.getElementById('screenshotInputs');
+    const addScreenshotBtn = document.getElementById('addScreenshotId');
+    const preview = document.getElementById('screenshotPreview');
+
+    addScreenshotBtn.addEventListener('click', () => {
+      const newInput = document.createElement('input');
+      newInput.type = 'text';
+      newInput.className = 'text-number screenshot-id';
+      newInput.placeholder = 'Screenshot ID';
+      screenshotInputsDiv.appendChild(newInput);
+    });
+
+    function updateScreenshotPreview() {
+      const ids = [...document.querySelectorAll('.screenshot-id')]
+        .map(input => input.value.trim())
+        .filter(id => id);
+
+      preview.innerHTML = '';
+      ids.forEach(id => {
+        db.ref(`Screenshot_id/${id}`).once('value').then(snapshot => {
+          const data = snapshot.val();
+          const container = document.createElement('div');
+          container.style.marginBottom = '10px';
+
+          if (data && data.image) {
+            const image = data.image.startsWith("AgA")
+              ? `https://byfu-production-fe07.up.railway.app/telegram-image/${data.image}`
+              : "../products/placeholder.jpg";
+            container.innerHTML = `
+              <h4>ID: ${id}</h4>
+              <img src="${image}" alt="screenshot" style="max-width: 200px; border-radius: 8px;">
+              <p><strong>Date:</strong> ${data.date || "N/A"}</p>
+            `;
+          }
+
+          preview.appendChild(container);
+        });
+      });
+    }
+
+    screenshotInputsDiv.addEventListener('input', updateScreenshotPreview);
+
+    // ─── Validation ───────────────────────────────────
+    function validateForm() {
+      const missing = [];
+
+      const customerName = document.getElementById('customerName').value.trim();
+      if (!customerName) missing.push("Customer Name");
+
+      const sellerName = document.getElementById('sifan_or_samhar').value.trim();
+      if (!sellerName) missing.push("sifan_or_samhar");
+
+      if (!selectedProducts.length) {
+        missing.push("At least one product (go back and select products)");
+      } else {
+        selectedProducts.forEach((p, i) => {
+          const qtyInput = document.querySelector(`[name=productQty${i}]`);
+          const amtInput = document.querySelector(`[name=productAmt${i}]`);
+          const qty = qtyInput ? qtyInput.value.trim() : "";
+          const amt = amtInput ? amtInput.value.trim() : "";
+          if (!qty) missing.push(`${p.name} (${p.choice}) - Quantity`);
+          if (!amt) missing.push(`${p.name} (${p.choice}) - Amount`);
+        });
+      }
+
+      const isFull = document.getElementById('fullPayment').checked;
+      if (!isFull) {
+        const qabd = document.getElementById('overallQabd').value.trim();
+        if (!qabd) missing.push("Qabd (Partial Payment) amount");
+      }
+
+      const cash = document.getElementById('cashAmount').value.trim();
+      const checkedBanks = [...document.querySelectorAll('.bankCheck:checked')];
+
+      let bankAmountsMissing = false;
+      checkedBanks.forEach(cb => {
+        const bank = cb.dataset.bank;
+        const input = document.querySelector(`#${bank} input`);
+        if (!input || !input.value.trim()) bankAmountsMissing = true;
+      });
+
+      if (!cash && checkedBanks.length === 0) {
+        missing.push("Cash amount or at least one Mobile Bank payment");
+      }
+      if (bankAmountsMissing) {
+        missing.push("Amount for each checked Mobile Bank");
+      }
+
+      return missing;
+    }
+
+    // ─── Submit Handler ────────────────────────────────
+    document.getElementById('userForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const missingFields = validateForm();
+      if (missingFields.length > 0) {
+        alert("⚠️ Please fill in the following before submitting:\n\n- " + missingFields.join("\n- "));
+        return;
+      }
+
+      const customerName = document.getElementById('customerName').value.trim();
+      const note = document.getElementById('note').value.trim();
+      const funnel = document.getElementById('funnel').value.trim();
+      const fullPayment = document.getElementById('fullPayment').checked;
+      const dube = document.getElementById('dube').value.trim();
+      const mobileBank = document.getElementById('mobileBank').checked;
+      const nameofseller = document.getElementById('sifan_or_samhar').value.trim();
+      const timestamp = Date.now()
+      const cash = parseFloat(document.getElementById('cashAmount').value) || 0;
+      const overallQabd = parseFloat(document.getElementById('overallQabd').value) || 0;
+const banks = [];
+
+document.querySelectorAll(".bankCheck").forEach(cb => {
+  const bank = cb.dataset.bank;
+
+  if (cb.checked) {
+    const input = document.querySelector(`#${bank} input`);
+    const amount = parseFloat(input?.value) || 0;
+
+    banks.push({
+      bank: bank,
+      amount: amount
+    });
+  }
+});
+
+
+      
+
+  const bankInputs = document.getElementById("bankInputs");
+
+document.querySelectorAll(".bankCheck").forEach(cb => {
+  cb.addEventListener("change", (e) => {
+    const bank = e.target.dataset.bank;
+
+    if (e.target.checked) {
+      const div = document.createElement("div");
+      div.id = bank;
+      div.innerHTML = `
+        <h4>${bank.toUpperCase()} Amount</h4>
+        <input type="number" class="text-number" placeholder="Enter amount">
+      `;
+      bankInputs.appendChild(div);
+    } else {
+      document.getElementById(bank)?.remove();
+    }
+  });
+});
+
+
+      let date;
+      if (document.getElementById("todayCheck").checked) {
+        date = new Date().toISOString(); // ISO format: 2025-07-03T...
+      } else {
+        const etDateStr = document.getElementById("customDate").value; // e.g. "2017-11-26"
+        if (etDateStr) {
+          date = etDateStr;
+        } else {
+          date = new Date().toISOString(); // fallback if no input
+        }
+      }
+
+
+
+      const screenshotIds = [...document.querySelectorAll('.screenshot-id')]
+        .map(input => input.value.trim())
+        .filter(id => id);
+
+      const products = selectedProducts.map((p, i) => ({
+        id: p.id,
+        name: p.name,
+        code: p.code,
+        choice: p.choice,
+        qty: document.querySelector(`[name=productQty${i}]`).value,
+        price: document.querySelector(`[name=productAmt${i}]`).value,
+      }));
+
+      const purchaseData = {
+        customerName,
+        fullPayment,
+        mobileBank,
+        screenshotIds,
+        nameofseller,
+        date,
+        timestamp,
+        banks,
+        products, 
+        dube,
+        cash,
+        note,
+        funnel,
+        overallQabd
+      };
+
+      db.ref('purchases').push(purchaseData)
+        .then(async () => {
+          for (const p of products) {
+            const { code, choice, qty } = p;
+            if (!code || !qty || isNaN(qty)) continue;
+
+            const productsSnap = await db.ref('products').once('value');
+            const productsData = productsSnap.val();
+            const productKey = Object.keys(productsData || {}).find(key => productsData[key].code === code);
+
+if (productKey) {
+  const product = productsData[productKey];
+
+  let field;
+
+      switch (choice) {
+        case 'suq':
+          field = 'amount_suq';
+          break;
+
+        case 'store_72':
+          field = 'amount_store_72';
+          break;
+
+        case 'phoenix_suq':
+          field = 'amount_phoenix_suq';
+          break;
+
+        case 'store_49':
+          field = 'amount_store_49';
+          break;
+
+        case 'bulubula':
+          field = 'amount_bulubula';
+          break;
+
+        case 'store_extra':
+          field = 'amount_store_extra';
+          break;
+
+        default:
+          field = 'amount_store';
+      }
+
+  const currentQty = parseInt(product[field] || 0);
+  const newQty = Math.max(0, currentQty - parseInt(qty));
+
+  await db.ref(`products/${productKey}`).update({
+    [field]: newQty
+  });
+}
+          }
+
+          alert('✅ Purchase recorded and inventory updated!');
+          localStorage.removeItem('selectedProducts');
+          window.location.href = "../user_page/user_page.html"
+          document.getElementById('userForm').reset();
+          productContainer.innerHTML = "";
+          preview.innerHTML = "";
+          updateTotal();
+        })
+      .catch(err => {
+  console.error("FULL ERROR:", err);
+  alert(err.message || JSON.stringify(err));
+});
+    });
+
+   
+    // Update the total paid below expected payment
+    const expectedPaymentLabel = document.getElementById('expectedPaymentLabel');
+    expectedPaymentLabel.innerHTML = 'Expected Payment: <span id="totalDisplay">0</span> Birr';
+
+
+    // Listen to qabd input change
+    document.addEventListener('input', () => {
+      const qabdInput = document.getElementById('overallQabd');
+      const paidSpan = document.getElementById('paidQabd');
+      if (qabdInput && paidSpan) {
+        const value = parseFloat(qabdInput.value) || 0;
+        paidSpan.textContent = value.toLocaleString();
+      }
+    });
+
+
+    // ─── Qabd (Partial Payment) Handling ─────────────────
+    document.getElementById('fullPayment').addEventListener('change', () => {
+  const isFull = document.getElementById('fullPayment').checked;
+
+  // Show/hide the new overall qabd input
+  document.getElementById('overallQabdContainer').style.display = isFull ? 'none' : 'block';
+  document.getElementById('paidLine').style.display = isFull ? 'none' : 'block';
+
+  // Update the label for expected payment
+  const totalLabel = document.getElementById('expectedPaymentLabel');
+  totalLabel.childNodes[0].textContent = isFull ? "Total Ammount: " : "Expected Payment: ";
+
+});
+
+    const todayCheck = document.getElementById("todayCheck");
+    const datePickerWrapper = document.getElementById("datePickerWrapper");
+    const customDateInput = document.getElementById("customDate");
+
+    // Toggle Ethiopian date picker
+    todayCheck.addEventListener("change", () => {
+      datePickerWrapper.style.display = todayCheck.checked ? "none" : "block";
+    });
+
+
+    const bankInputs = document.getElementById("bankInputs");
+
+document.querySelectorAll(".bankCheck").forEach(cb => {
+  cb.addEventListener("change", (e) => {
+    const bank = e.target.dataset.bank;
+
+    if (e.target.checked) {
+      const div = document.createElement("div");
+      div.className = "bank-input";
+      div.id = bank;
+
+      div.innerHTML = `
+        <h4>${bank.toUpperCase()} Amount</h4>
+        <input type="number" class="text-number" placeholder="Enter ${bank} amount">
+      `;
+
+      bankInputs.appendChild(div);
+    } else {
+      const el = document.getElementById(bank);
+      if (el) el.remove();
+    }
+  });
+});
+  </script>
+
+    <script src="../common/common.js"></script>
+</body>
+</html>

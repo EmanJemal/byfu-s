@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>User Page</title>
+  <link rel="stylesheet" href="../common/header.css">
+  <link rel="stylesheet" href="sales-detail.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet" />
+  <script src="https://kit.fontawesome.com/a9dbad3c27.js" crossorigin="anonymous"></script>
+  <script src="../common/admincommon.js"></script>
+</head>
+<body>
+
+  <header class="header">
+    <div></div>
+    <img src="../byd.png" alt="BYD Furniture Logo" class="logo" />
+    <div></div>
+  </header>
+    
+  <!-- Loader 
+<div id="loader" style="display: flex; justify-content: center; align-items: center; height: 60vh;">
+    <iframe src="https://lottie.host/embed/0a2e16ad-d163-4be1-8c79-31a912d3893e/efW07Kdq39.lottie" 
+            style="width: 300px; height: 300px; border: none;"></iframe>
+  </div>-->
+
+<div class="dashboard">
+  <div class="card">
+    <h3>የዚ ወር ሽያጭ</h3>
+    <p id="monthSales">Loading...</p>
+  </div>
+
+    <div class="card">
+    <h3>የተሸጡ እቃዎች ብዛት</h3>
+    <p id="totalSold">Loading...</p>
+  </div>
+
+  <div class="card">
+    <h3>Sifan ሽያጭ</h3>
+    <p id="sifanSales">Loading...</p>
+    <h4 class="sifanpercent"></h4>
+  </div>
+
+    <div class="card">
+    <h3>samhar ሽያጭ</h3>
+    <p id="samharSales">Loading...</p>
+<h4 class="samharpercent"></h4>
+  </div>
+
+    <div class="card">
+    <h3>Tsedy ሽያጭ</h3>
+    <p id="TsedySales">Loading...</p>
+    <h4 class="tsedypercent"></h4>
+  </div>
+
+      <div class="card">
+    <h3>Nardos ሽያጭ</h3>
+    <p id="NardosSales">Loading...</p>
+    <h4 class="nardospercent"></h4>
+  </div>
+
+</div>
+
+<h2 style="margin:20px;">All Purchases</h2>
+
+<input
+  type="text"
+  id="searchInput"
+  placeholder="Search sales (product, location, date...)"
+  style="
+    width: 60%;
+    margin: 20px;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 14px;
+  "
+/>
+
+<button
+  id="exportBtn"
+  style="
+    margin: 10px 20px;
+    padding: 10px 15px;
+    background: #16a34a;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    width: 20%;
+  "
+>
+  Export Filtered to Excel
+</button>
+
+<table id="salesTable" border="1" style="width:100%; border-collapse:collapse; margin:20px;">
+  <thead>
+    <tr>
+      <th onclick="sortTable(0)" style="cursor:pointer;">Date ⬍</th>
+      <th onclick="sortTable(1)" style="cursor:pointer;">Customer Name ⬍</th>
+      <th onclick="sortTable(2)" style="cursor:pointer;">Seller ⬍</th>
+      <th onclick="sortTable(3)" style="cursor:pointer;">Qty ⬍</th>
+      <th onclick="sortTable(4)" style="cursor:pointer;">Location ⬍</th>
+      <th onclick="sortTable(5)" style="cursor:pointer;">Total ⬍</th>
+      <th onclick="sortTable(6)" style="cursor:pointer;">Funnel ⬍</th>
+    </tr>
+  </thead>
+  <tbody></tbody>
+</table>
+  
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script> 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+
+  <script>
+      const firebaseConfig = {
+        apiKey: "AIzaSyBSncXH9TG_q9VyJcn377j7YKESFC-KChI",
+        authDomain: "byd-furniture-36585.firebaseapp.com",
+        databaseURL: "https://byd-furniture-36585-default-rtdb.firebaseio.com",
+        projectId: "byd-furniture-36585",
+        storageBucket: "byd-furniture-36585.firebasestorage.app",
+        messagingSenderId: "133527815399",
+        appId: "1:133527815399:web:8ef671206d0478824ece42",
+        measurementId: "G-FLTWX2E8WX"
+      };
+    
+
+      firebase.initializeApp(firebaseConfig);
+      const db = firebase.database();
+      const locationNames = {
+        store: "Store",
+        suq: "Suq",
+        phoenix_suq: "Phoenix",
+        store_72: "Store 72",
+        store_49: "Store 49",
+        bulubula: "Bulubula",
+        store_extra: "Store Extra"
+      };
+
+      function getLocationName(choice) {
+        return locationNames[choice] || choice || "N/A";
+      }
+    const auth = firebase.auth();
+
+auth.onAuthStateChanged((user) => {
+  if (!user) {
+    // If not signed in, redirect to login
+    window.location.href = "../loginpage.html";
+  }
+});
+
+// ─── Safe date formatting ──────────────────────────────
+// Turns a purchase's "date" / "timestamp" fields into a display string
+// without ever showing "Invalid Date".
+function formatPurchaseDate(purchase) {
+  const raw = purchase.date;
+
+  if (raw && typeof raw === "string") {
+    const trimmed = raw.trim();
+
+    // 1) Full ISO timestamps (from the "Today" checkbox, e.g. "2025-07-03T...")
+    //    parse fine natively.
+    if (trimmed.includes("T")) {
+      const d = new Date(trimmed);
+      if (!isNaN(d.getTime())) return d.toLocaleDateString();
+    }
+
+    // 2) Manually typed dates like "15/10/2018", "15-10-2018", "3/10/2018",
+    //    "3-10-2018". Always interpreted as DAY/MONTH/YEAR, regardless of
+    //    whether "/" or "-" is used, so both formats work consistently.
+    const match = trimmed.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+    if (match) {
+      const day = parseInt(match[1], 10);
+      const month = parseInt(match[2], 10);
+      const year = parseInt(match[3], 10);
+      if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+        const d = new Date(year, month - 1, day);
+        if (!isNaN(d.getTime())) return d.toLocaleDateString();
+      }
+    }
+
+    // 3) Anything else - let the browser try its best.
+    const d = new Date(trimmed);
+    if (!isNaN(d.getTime())) return d.toLocaleDateString();
+  } else if (raw) {
+    const d = new Date(raw);
+    if (!isNaN(d.getTime())) return d.toLocaleDateString();
+  }
+
+  // 4) Fall back to the numeric "timestamp" field.
+  if (purchase.timestamp) {
+    const d = new Date(purchase.timestamp);
+    if (!isNaN(d.getTime())) return d.toLocaleDateString();
+  }
+
+  // 5) Nothing worked - show something readable instead of "Invalid Date".
+  return "N/A";
+}
+
+function loadDashboard() {
+  const now = new Date();
+  const currentMonth = now.getMonth();
+  const currentYear = now.getFullYear();
+
+  let totalSales = 0;
+
+  db.ref("purchases").once("value").then(snapshot => {
+    const data = snapshot.val();
+
+    console.log("Purchases:", data);
+
+    let monthSales = 0;
+    let sifanSales = 0;
+    let TsedySales = 0;
+    let samharSales = 0;
+    let NardosSales = 0;
+    let totalSold = 0;
+
+    if (data) {
+      Object.values(data).forEach(purchase => {
+        const date = new Date(purchase.timestamp);
+
+let bankTotal = 0;
+
+// NEW SYSTEM (multiple banks)
+if (Array.isArray(purchase.banks) && purchase.banks.length > 0) {
+  purchase.banks.forEach(b => {
+    bankTotal += Number(b.amount || 0);
+  });
+}
+
+// OLD SYSTEM fallback
+const oldBankAmount = Number(purchase.mobilebankamt || 0);
+
+// final safe bank value
+const finalBankAmount = bankTotal > 0 ? bankTotal : oldBankAmount;
+
+const amount =
+  finalBankAmount +
+  Number(purchase.cash || 0) +
+  Number(purchase.overallQabd || 0);
+
+      const products = purchase.products || purchase.items || {};
+
+      Object.values(products).forEach(product => {
+        totalSold += Number(product.qty || 0);
+      });
+
+        if (
+          
+          date.getFullYear() === currentYear
+        ) {
+          monthSales += amount;
+          totalSales += amount;
+        }
+
+        if (
+          (purchase.nameofseller || "")
+            .toLowerCase()
+            .includes("sifan")
+        ) {
+          sifanSales += amount;
+        }
+
+        if (
+          (purchase.nameofseller || "")
+            .toLowerCase()
+            .includes("sam")
+        ) {
+          samharSales += amount;
+        }
+
+        if (
+          (purchase.nameofseller || "")
+            .toLowerCase()
+            .includes("ts")
+        ) {
+          TsedySales += amount;
+        }
+        if (
+          (purchase.nameofseller || "")
+            .toLowerCase()
+            .includes("nar")
+        ) {
+          NardosSales += amount;
+        }
+        const sifanPercent = totalSales ? (sifanSales / totalSales) * 100 : 0;
+        const samharPercent = totalSales ? (samharSales / totalSales) * 100 : 0;
+        const tsedyPercent = totalSales ? (TsedySales / totalSales) * 100 : 0;
+        const nardosPercent = totalSales ? (NardosSales / totalSales) * 100 : 0;
+
+document.querySelector(".sifanpercent").textContent = sifanPercent.toFixed(1) + "% of total sales";
+document.querySelector(".samharpercent").textContent = samharPercent.toFixed(1) + "% of total sales";
+document.querySelector(".tsedypercent").textContent = tsedyPercent.toFixed(1) + "% of total sales";
+document.querySelector(".nardospercent").textContent = nardosPercent.toFixed(1) + "% of total sales";
+      });
+    }
+
+    document.getElementById("monthSales").textContent =
+      monthSales.toLocaleString() + " Birr";
+
+    document.getElementById("sifanSales").textContent =
+      sifanSales.toLocaleString() + " Birr";
+
+    document.getElementById("samharSales").textContent =
+      samharSales.toLocaleString() + " Birr";
+
+    document.getElementById("TsedySales").textContent =
+      TsedySales.toLocaleString() + " Birr";
+
+    document.getElementById("NardosSales").textContent =
+      NardosSales.toLocaleString() + " Birr";
+
+    document.getElementById("totalSold").textContent =
+      totalSold.toLocaleString();
+
+
+
+    renderTable(data);
+  });
+}
+
+function renderTable(data) {
+  const tbody = document.querySelector("#salesTable tbody");
+  tbody.innerHTML = "";
+
+  if (!data) return;
+
+  Object.values(data).forEach(purchase => {
+    const products = purchase.products || {};
+
+    let totalQty = 0;
+    let totalAmount = 0;
+    const locations = new Set();
+
+    Object.values(products).forEach(p => {
+      const qty = Number(p.qty || 0);
+      const price = Number(p.price || 0);
+
+      totalQty += qty;
+      totalAmount += qty * price;
+
+      if (p.choice) {
+        locations.add(getLocationName(p.choice));
+      }
+    });
+
+const locationText = [...locations].join(", ") || "N/A";
+
+const row = `
+  <tr onclick="openCustomer('${purchase.customerName}')">
+    <td>${formatPurchaseDate(purchase)}</td>
+    <td>${purchase.customerName || ""}</td>
+    <td>${purchase.nameofseller || ""}</td>
+    <td>${totalQty}</td>
+    <td>${locationText}</td>
+    <td>${totalAmount.toLocaleString()}</td>
+    <td>${purchase.funnel || ""}</td>
+  </tr>
+`;
+    tbody.innerHTML += row;
+  });
+}
+loadDashboard();
+
+function openCustomer(id) {
+  window.open(`customer.html?id=${id}`, "_blank");
+}
+document.getElementById("searchInput").addEventListener("input", function () {
+  const filter = this.value.toLowerCase();
+  const rows = document.querySelectorAll("#salesTable tbody tr");
+
+  rows.forEach(row => {
+    const text = row.textContent.toLowerCase();
+
+    if (text.includes(filter)) {
+      row.style.display = "";
+    } else {
+      row.style.display = "none";
+    }
+  });
+});
+
+document.getElementById("exportBtn").addEventListener("click", function () {
+  const rows = document.querySelectorAll("#salesTable tbody tr");
+
+  const exportData = [];
+
+  rows.forEach(row => {
+    if (row.style.display === "none") return;
+
+    const cells = row.querySelectorAll("td");
+
+    exportData.push({
+      Date: cells[0]?.innerText || "",
+      Customer: cells[1]?.innerText || "",
+      Seller: cells[2]?.innerText || "",
+      Qty: cells[3]?.innerText || "",
+      Location: cells[4]?.innerText || "",
+      Total: cells[5]?.innerText || "",
+      Funnel: cells[6]?.innerText || ""
+    });
+  });
+
+  if (exportData.length === 0) {
+    alert("No data to export");
+    return;
+  }
+
+  const worksheet = XLSX.utils.json_to_sheet(exportData);
+
+  const workbook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(workbook, worksheet, "Sales");
+
+  XLSX.writeFile(
+    workbook,
+    `sales-${new Date().toISOString().split("T")[0]}.xlsx`
+  );
+});
+let sortDirection = {}; // remembers asc/desc per column
+
+function sortTable(columnIndex) {
+  const tbody = document.querySelector("#salesTable tbody");
+  const rows = Array.from(tbody.querySelectorAll("tr"));
+
+  // toggle direction
+  sortDirection[columnIndex] = !sortDirection[columnIndex];
+  const direction = sortDirection[columnIndex] ? 1 : -1;
+
+  const isNumericColumn = (columnIndex === 3 || columnIndex === 4 || columnIndex === 5);
+
+  rows.sort((a, b) => {
+    let aText = a.children[columnIndex].innerText.trim();
+    let bText = b.children[columnIndex].innerText.trim();
+
+    if (isNumericColumn) {
+      aText = parseFloat(aText.replace(/[^0-9.-]/g, "")) || 0;
+      bText = parseFloat(bText.replace(/[^0-9.-]/g, "")) || 0;
+    }
+
+    // Date sorting
+    if (columnIndex === 0) {
+      aText = new Date(aText);
+      bText = new Date(bText);
+    }
+
+    if (aText > bText) return direction;
+    if (aText < bText) return -direction;
+    return 0;
+  });
+
+  // re-append sorted rows
+  rows.forEach(row => tbody.appendChild(row));
+}
+    
+    
+    </script>
+</body>
+</html>

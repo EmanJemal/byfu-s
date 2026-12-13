@@ -1,0 +1,80 @@
+
+.dashboard {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  padding: 20px;
+  flex-wrap: wrap;
+  font-weight: bold;
+}
+
+.card {
+  flex: 1;
+  min-width: 220px;
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  text-align: center;
+}
+
+.card h3 {
+  font-size: 16px;
+  color: #666;
+  margin-bottom: 10px;
+}
+
+.card p {
+  font-size: 28px;
+  font-weight: bold;
+  color: #d91717;
+}
+
+  th {
+    font-weight: bold;
+  }
+
+
+  #salesTable {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: Poppins, sans-serif;
+  }
+
+  /* Header */
+  #salesTable thead th {
+    position: sticky;
+    top: 0;
+    background: #1f2937; /* dark header */
+    color: white;
+    text-align: left;
+    padding: 12px;
+    font-weight: bold;
+    z-index: 2;
+  }
+
+  /* Cells */
+  #salesTable td {
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+  }
+
+  /* Striped rows (Excel-like) */
+  #salesTable tbody tr:nth-child(even) {
+    background-color: #f3f4f6;
+  }
+
+  #salesTable tbody tr:nth-child(odd) {
+    background-color: #ffffff;
+  }
+
+  /* Hover highlight */
+  #salesTable tbody tr:hover {
+    background-color: #dbeafe;
+    transition: 0.2s;
+  }
+
+  /* Table border look */
+  #salesTable {
+    border: 1px solid #ddd;
+  }

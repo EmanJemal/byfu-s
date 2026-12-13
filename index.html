@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BYD Furniture - Verification</title>
+  <link rel="stylesheet" href="common/header.css">
+  <link rel="stylesheet" href="verification_page.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet" />
+  <script src="https://kit.fontawesome.com/a9dbad3c27.js" crossorigin="anonymous"></script>
+</head>
+<body>
+
+  <header class="header">
+    <div></div>
+    <img src="byd.png" alt="BYD Furniture Logo" class="logo" />
+    <div></div>
+  </header>
+
+  <main class="form-container">
+    <form class="form" autocomplete="off">
+
+      <div class="input-group">
+        <label for="bot-code" class="input-label">
+          <i class="fa-solid fa-robot i"></i> Bot Code
+        </label>
+        <input type="password" id="bot-code" placeholder="Enter Bot Code" class="input-field" />
+      
+        <!-- ✅ Checkboxes inserted here -->
+        <div style="margin: 10px 0;">
+          <label><input type="radio" name="admin" value="tsedi" id="tsedi" /> New sales</label><br>
+          <label><input type="radio" name="admin" value="Amana" id="Amana" /> Amana</label><br>
+          <label><input type="radio" name="admin" value="Arafat" id="Arafat" /> Arafat</label>
+        </div>
+        
+        <!-- ✅ End checkboxes -->
+      
+        <button type="button" class="action-btn">
+          <i class="fa-brands fa-telegram"></i>Send Code
+        </button>
+      </div>
+      
+
+      <div class="input-group">
+        <label for="bot-code" class="input-label">
+            <i class="fa-solid fa-code-commit i"></i> Verification Code
+        </label>
+        <input type="password" id="verification-code" placeholder="Enter Code" class="input-field" />
+      </div>
+
+      <div class="submit-group">
+        <button type="submit" class="submit-btn">Log In</button>
+      </div>
+
+    </form>
+  </main>
+
+<script>
+    const expectedKey = "8799000055468";
+  const currentKey = localStorage.getItem("deviceKey");
+
+  document.querySelector(".form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const botCode = document.getElementById("bot-code").value.trim();
+  const verificationCode = document.getElementById("verification-code").value.trim();
+
+  if (!botCode || !verificationCode) {
+    alert("Please enter both bot and verification code.");
+    return;
+  }
+
+  try {
+    const res = await fetch("https://byfu-production-fe07.up.railway.app/verify-code", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ botCode, verificationCode }) // ✅ sent to /verify-code
+    });
+
+    const data = await res.json();
+    console.log("🧪 Verification result:", data);
+
+    if (data.success) {
+      localStorage.setItem("sessionStart", Date.now());
+      window.location.href = "user_page/user_page.html";
+    } else {
+      alert("❌ Invalid verification code.");
+    }
+
+  } catch (err) {
+    console.error("⚠️ Error verifying code:", err);
+    alert("An error occurred while verifying the code.");
+  }
+});
+
+  document.querySelector(".action-btn").addEventListener("click", async () => {
+  const botCode = document.getElementById("bot-code").value.trim();
+
+  if (!botCode || botCode !== "8211") {
+    alert("Please enter the bot code or Only authorized bot code is accepted.");
+    return;
+  }
+
+  const selectedAdmin = document.querySelector('input[name="admin"]:checked');
+  if (!selectedAdmin) {
+    alert("Please select one admin.");
+    return;
+  }
+
+  const adminName = selectedAdmin.value;
+
+  try {
+    const res = await fetch("https://byfu-production-fe07.up.railway.app/send-code", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ botCode, adminName }) // ✅ No verificationCode here!
+    });
+
+    const data = await res.json();
+    console.log("🔁 Response from /send-code:", data);
+
+    if (data.success) {
+      alert("✅ Verification code sent to selected admin.");
+    } else {
+      alert("❌ Failed to send codes: " + (data.error || "Unknown error"));
+    }
+  } catch (err) {
+    console.error("⚠️ Error sending code:", err);
+    alert("An error occurred while sending the code.");
+  }
+});
+
+
+</script>
+
+</body>
+</html>

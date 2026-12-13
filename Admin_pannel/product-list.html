@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>User Page</title>
+  <link rel="stylesheet" href="../common/header.css">
+  <link rel="stylesheet" href="product-list.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet" />
+  <script src="https://kit.fontawesome.com/a9dbad3c27.js" crossorigin="anonymous"></script>
+  <script src="../common/admincommon.j"></script>
+</head>
+<body>
+
+  <header class="header">
+    <div></div>
+    <img src="../byd.png" alt="BYD Furniture Logo" class="logo" />
+    <div></div>
+  </header>
+    
+  <!-- Loader -->
+<div id="loader" style="display: flex; justify-content: center; align-items: center; height: 60vh;">
+    <iframe src="https://lottie.host/embed/0a2e16ad-d163-4be1-8c79-31a912d3893e/efW07Kdq39.lottie" 
+            style="width: 300px; height: 300px; border: none;"></iframe>
+  </div>
+  
+  <button id="exportBtn" style="
+  background-color: #d91717;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  font-size: 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  margin: 20px;
+">⬇️ Export Products to Excel</button>
+<button id="exportBtng" style="
+background-color: #d91717;
+color: white;
+border: none;
+padding: 10px 20px;
+font-size: 16px;
+border-radius: 6px;
+cursor: pointer;
+margin: 20px;
+">⬇️ Export by Group to Excel</button>
+
+
+  <div class="products" style="visibility: hidden; opacity: 0;"></div>
+  
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script> 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+  
+    <script>
+        const firebaseConfig = {
+          apiKey: "AIzaSyBSncXH9TG_q9VyJcn377j7YKESFC-KChI",
+          authDomain: "byd-furniture-36585.firebaseapp.com",
+          databaseURL: "https://byd-furniture-36585-default-rtdb.firebaseio.com",
+          projectId: "byd-furniture-36585",
+          storageBucket: "byd-furniture-36585.firebasestorage.app",
+          messagingSenderId: "133527815399",
+          appId: "1:133527815399:web:8ef671206d0478824ece42",
+          measurementId: "G-FLTWX2E8WX"
+        };
+      
+        const codeTypes = {
+          '00': '🛋️ List of Sofas',
+          '02': '🍽️ List of Dining Tables',
+          '03': '🪑 List of Chairs',
+          '04': '🪞 List of Center Tables',
+          '05': '🛏️ List of Beds',
+          '06': '🚗 List of Gari',
+          '07': '☕ List of Coffee Tables',
+          '08': '🖼️ List of Photo Frames',
+          '09': '📚 List of Mentafs',
+          '10': '💡 List of Mabrat',
+          '20': '🛋️ List of Consoles',
+          '30': '📺 List of TV Stands',
+          '40': '🎭 List of Ababa Maskemecha',
+          '50': '🛏️ List of Ferash',
+          '60': '🛋️ List of Fur',
+          '70': '🖥 List of desks',
+          '80': '🛏️ List of Bed Side',
+          '90': '🛋️ List of Comforts',
+        };
+      
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+      
+        window.onload = function () {
+          const container = document.querySelector(".products");
+      
+          firebase.auth().onAuthStateChanged(async user => {
+            if (!user) {
+              await firebase.auth().signInAnonymously().catch(err => {
+                console.error("Anonymous login failed", err);
+              });
+              return;
+            }
+      
+            const [productsSnapshot, purchasesSnapshot, stockTransfersSnapshot] = await Promise.all([
+              db.ref("products").once("value"),
+              db.ref("purchases").once("value"),
+              db.ref("stock_transfers").once("value")
+            ]);
+      
+            const products = productsSnapshot.val();
+            const purchases = purchasesSnapshot.val();
+            const stockTransfers = stockTransfersSnapshot.val();
+      
+            if (!products) return container.innerHTML = "<p>No products found.</p>";
+      
+            const productHistory = {};
+            const stockTransferHistory = {};
+      
+            if (purchases) {
+              Object.values(purchases).forEach(p => {
+                (p.products || []).forEach(prod => {
+                  const code = prod.code;
+                  if (!productHistory[code]) productHistory[code] = [];
+                  productHistory[code].push({
+                    date: p.date,
+                    seller: p.nameofseller,
+                    note: p.note,
+                    price: prod.price,
+                    buyer: p.customerName,
+                    qty: prod.qty || 1
+                  });
+                });
+              });
+            }
+      
+            if (stockTransfers) {
+              Object.values(stockTransfers).forEach(transfer => {
+                const code = transfer.product_code;
+                if (!stockTransferHistory[code]) stockTransferHistory[code] = [];
+                stockTransferHistory[code].push({
+                  date: new Date(transfer.date_added).toLocaleString(),
+                 // type: transfer.type,
+                  from: transfer.from,
+                  to: transfer.to,
+                  amount: transfer.amount,
+                  before_amount: transfer.before_amount,
+                  after_amount: transfer.after_amount,
+                  product_name: transfer.product_name
+                });
+              });
+            }
+      
+            const sortedEntries = Object.entries(products).sort((a, b) => {
+              const codeA = a[1].code?.substring(0, 2) || "99";
+              const codeB = b[1].code?.substring(0, 2) || "99";
+              return codeA.localeCompare(codeB);
+            });
+      
+            const groups = {};
+      
+            sortedEntries.forEach(([key, product]) => {
+              const codePrefix = product.code?.substring(0, 2) || "99";
+      
+              if (!groups[codePrefix]) {
+                const groupTitle = document.createElement("h2");
+                groupTitle.textContent = codeTypes[codePrefix] || `📦 Other Products (${codePrefix})`;
+                groupTitle.className = "group-title";
+                container.appendChild(groupTitle);
+      
+                const groupContainer = document.createElement("div");
+                groupContainer.className = "group-content hidden";
+                container.appendChild(groupContainer);
+      
+                groupTitle.addEventListener("click", () => {
+                  groupContainer.classList.toggle("hidden");
+                });
+      
+                groups[codePrefix] = groupContainer;
+              }
+      
+              const image = product.image?.startsWith("AgA")
+                ? `https://byfu-production-fe07.up.railway.app/telegram-image/${product.image}`
+                : (product.image?.startsWith("http") ? product.image : "../products/placeholder.jpg");
+      
+              const div = document.createElement("div");
+              div.className = "product";
+              div.setAttribute("data-id", key);
+      
+              const history = productHistory[product.code] || [];
+              const historyHtml = history.map(h => `
+                <li>
+                  
+                ${!h.note ? `<strong>${h.date}</strong> - ${h.price} birr by ${h.seller} (to ${h.buyer}) - Qty: ${h.qty}` : `<strong style="color:red;">${!h.qty ?"QABD:" :""} ${h.note} </strong> <strong>${h.date}</strong> - ${h.price} birr by ${h.seller} (to ${h.buyer}) - Qty: ${h.qty}` }
+                </li>`).join('');
+      
+                const locationNames = {
+                    "outsider": "ከወጪ",          // From Outside
+                    "store": "ስቶር",              // Store
+                    "suq": "ሱቅ",                 // Market
+                    "phoenix_suq": "ፎኒክስ ሱቅ", 
+                    "store_72" : "የስቶር 72",  // Store 72
+                    "incoming": "ገቢ",             // Incoming
+                    "outgoing": "ወጪ"              // Outgoing
+};
+              const transfers = stockTransferHistory[product.code] || [];
+              const transferHtml = transfers.map(t => `
+                <li>
+                  <strong>${t.date}</strong> - From: ${locationNames[t.from] || t.from} → To: ${t.to} | Amount: ${t.amount} pcs | Before: ${t.before_amount}, After: ${t.after_amount}
+                </li>`).join('');
+      
+                div.innerHTML = `
+                  <img src="${image}" alt="${product.name}" />
+                  <div class="product-details">
+                    <h1>${product.name || 'Unnamed Product'}</h1>
+                    <p><strong>Code:</strong> ${product.code || 'N/A'}</p>
+                    <p><strong>Store:</strong> ${product.amount_store || 0} pcs</p>
+                    <p><strong>Suq:</strong> ${product.amount_suq || 0} pcs</p>
+                    <p><strong>Phoenix:</strong> ${product.amount_phoenix_suq || 0} pcs</p>
+                    <p><strong>Store 72:</strong> ${product.amount_store_72 || 0} pcs</p>
+                    <p><strong>Store 49:</strong> ${product.amount_store_49 || 0} pcs</p>
+                    <p><strong>Bulubula:</strong> ${product.amount_bulubula || 0} pcs</p>
+                    <p><strong>Store Extra:</strong> ${product.amount_store_extra || 0} pcs</p>
+                    <p><strong>የተገዛበት ዋጋ:</strong> ${product.cost || 'N/A'} birr</p>
+                    <p><strong>የተሸጠበት ዋጋ:</strong> ${product.selling || 'N/A'} birr</p>
+                    ${historyHtml ? `<p style="margin-top:15px;"><strong>📦 የተሸጠ:</strong></p><ul>${historyHtml}</ul>` : '<p><em>No purchase history found.</em></p>'}
+                    ${transferHtml ? `<p style="margin-top:15px;"><strong>📊 የገባ/የወጣ:</strong></p><ul>${transferHtml}</ul>` : ''}
+
+
+                    <div class="product-buttons">
+                      <button class="edit-btn">✏️ Edit</button>
+                      <button class="add-btn">➕ Add Product</button>
+                    </div>
+
+                    <div class="stock-editor">
+                      <h3>Update New Store Stock</h3>
+
+                      <input
+                        type="number"
+                        class="store-49-input"
+                        min="0"
+                        step="1"
+                        placeholder="Store 49 quantity"
+                        value="${product.amount_store_49}"
+                      />
+
+                      <input
+                        type="number"
+                        class="bulubula-input"
+                        min="0"
+                        step="1"
+                        placeholder="Bulubula quantity"
+                        value="${product.amount_bulubula}"
+                      />
+
+                      <input
+                        type="number"
+                        class="store-extra-input"
+                        min="0"
+                        step="1"
+                        placeholder="Store Extra quantity"
+                        value="${product.amount_store_extra}"
+                      />
+
+                      <button class="save-stock-btn">Save Stock</button>
+                      <p class="stock-message"></p>
+                    </div>
+                  </div>
+                `;
+
+                const editBtn = div.querySelector(".edit-btn");
+                const addBtn = div.querySelector(".add-btn");
+                const stockEditor = div.querySelector(".stock-editor");
+                const saveStockBtn = div.querySelector(".save-stock-btn");
+
+                stockEditor.addEventListener("click", e => {
+                  e.stopPropagation();
+                });
+
+                saveStockBtn.addEventListener("click", async (e) => {
+                  e.stopPropagation();
+
+                  const store49 = div.querySelector(".store-49-input").value;
+                  const bulubula = div.querySelector(".bulubula-input").value;
+                  const storeExtra = div.querySelector(".store-extra-input").value;
+
+                  const values = [store49, bulubula, storeExtra];
+
+                  if (values.some(v => v.trim() === "" || !Number.isInteger(Number(v)) || Number(v) < 0)) {
+                    alert("Please enter valid non-negative whole numbers for all three stores.");
+                    return;
+                  }
+
+                  const newStock = {
+                    amount_store_49: Number(store49),
+                    amount_bulubula: Number(bulubula),
+                    amount_store_extra: Number(storeExtra)
+                  };
+
+                  try {
+                    saveStockBtn.disabled = true;
+                    saveStockBtn.textContent = "Saving...";
+
+                    await db.ref("products/" + key).update(newStock);
+
+                    Object.assign(product, newStock);
+
+                    div.querySelector(".stock-message").textContent = "Stock updated successfully!";
+                    div.querySelector(".stock-message").style.color = "green";
+
+                    div.querySelectorAll(".product-details > p").forEach(p => {
+                      if (p.textContent.startsWith("Store 49:")) {
+                        p.innerHTML = `<strong>Store 49:</strong> ${newStock.amount_store_49} pcs`;
+                      }
+                      if (p.textContent.startsWith("Bulubula:")) {
+                        p.innerHTML = `<strong>Bulubula:</strong> ${newStock.amount_bulubula} pcs`;
+                      }
+                      if (p.textContent.startsWith("Store Extra:")) {
+                        p.innerHTML = `<strong>Store Extra:</strong> ${newStock.amount_store_extra} pcs`;
+                      }
+                    });
+
+                  } catch (error) {
+                    console.error("Stock update failed:", error);
+                    alert("Could not update stock. Please try again.");
+                  } finally {
+                    saveStockBtn.disabled = false;
+                    saveStockBtn.textContent = "Save Stock";
+                  }
+                });
+
+                editBtn.addEventListener("click", (e) => {
+                  e.stopPropagation();
+                  localStorage.setItem("selectedProductFull", JSON.stringify({ key, ...product }));
+                  window.location.href = "edit-product.html";
+                });
+
+                addBtn.addEventListener("click", (e) => {
+                  e.stopPropagation();
+                  localStorage.setItem("selectedProductFull", JSON.stringify({ key, ...product }));
+                  window.location.href = "add-product.html";
+                });
+
+              div.addEventListener("click", () => {
+                const fullData = {
+                  key,
+                  ...product,
+                  image,
+                  purchaseHistory: history,
+                  stockTransfers: transfers
+                };
+                localStorage.setItem("selectedProductFull", JSON.stringify(fullData));
+                window.location.href = "display.html";
+              });
+      
+              hideLoader();
+              groups[codePrefix].appendChild(div);
+            });
+          });
+        };
+      
+        function hideLoader() {
+          document.getElementById("loader").style.display = "none";
+          document.querySelector(".products").style.visibility = "visible";
+          document.querySelector(".products").style.opacity = "1";
+        }
+
+        document.getElementById("exportBtn").addEventListener("click", () => {
+          const exportData = [];
+
+          document.querySelectorAll(".product").forEach(div => {
+            const image = div.querySelector("img")?.src || "";
+            const name = div.querySelector("h1")?.textContent || '';
+            const code = div.querySelector("p:nth-of-type(1)")?.textContent?.split(":")[1]?.trim() || '';
+            const store = div.querySelector("p:nth-of-type(2)")?.textContent?.split(":")[1]?.trim() || '';
+            const suq = div.querySelector("p:nth-of-type(3)")?.textContent?.split(":")[1]?.trim() || '';
+            const store_72 = div.querySelector("p:nth-of-type(4)")?.textContent?.split(":")[1]?.trim() || '';
+            const phoenix_suq = div.querySelector("p:nth-of-type(5)")?.textContent?.split(":")[1]?.trim() || '';
+            const cost = div.querySelector("p:nth-of-type(6)")?.textContent?.split(":")[1]?.trim() || '';
+            const selling = div.querySelector("p:nth-of-type(7)")?.textContent?.split(":")[1]?.trim() || '';
+
+            exportData.push([
+              image,
+              name,
+              code,
+              store,
+              suq,
+              store_72,
+              phoenix_suq,
+              cost,
+              selling
+            ]);
+          });
+
+          const wb = XLSX.utils.book_new();
+
+          const sheetData = [
+            ["BYD FURNITURE INVENTORY REPORT"],
+            [`Generated: ${new Date().toLocaleString()}`],
+            [],
+            ["Image", "Product Name", "Code", "Store", "Suq", "Store 72", "Phoenix Suq", "Cost Price", "Selling Price"],
+            ...exportData
+          ];
+
+          const ws = XLSX.utils.aoa_to_sheet(sheetData);
+
+          ws["!merges"] = [
+            {
+              s: { r: 0, c: 0 },
+              e: { r: 0, c: 6 }
+            }
+          ];
+
+          ws["!cols"] = [
+            { wch: 40 },
+            { wch: 35 },
+            { wch: 15 },
+            { wch: 12 },
+            { wch: 12 },
+            { wch: 15 },
+            { wch: 15 }
+          ];
+
+          XLSX.utils.book_append_sheet(wb, ws, "Inventory");
+
+          XLSX.writeFile(
+            wb,
+            `BYD_Inventory_${new Date().toISOString().split("T")[0]}.xlsx`
+          );
+        });
+
+        document.getElementById("exportBtng").addEventListener("click", () => {
+          const workbook = XLSX.utils.book_new();
+          const groupMap = {};
+
+          document.querySelectorAll(".group-content").forEach((groupDiv, index) => {
+            const groupTitle = document.querySelectorAll(".group-title")[index]?.textContent || `Group ${index + 1}`;
+            const products = groupDiv.querySelectorAll(".product");
+
+            const rows = [];
+
+            products.forEach(div => {
+              const name = div.querySelector("h1")?.textContent || '';
+              const code = div.querySelector("p:nth-of-type(1)")?.textContent?.split(":")[1]?.trim() || '';
+              const store = div.querySelector("p:nth-of-type(2)")?.textContent?.split(":")[1]?.trim() || '';
+              const suq = div.querySelector("p:nth-of-type(3)")?.textContent?.split(":")[1]?.trim() || '';
+              const store_72 = div.querySelector("p:nth-of-type(4)")?.textContent?.split(":")[1]?.trim() || '';
+              const phoenix_suq = div.querySelector("p:nth-of-type(5)")?.textContent?.split(":")[1]?.trim() || '';
+              const cost = div.querySelector("p:nth-of-type(6)")?.textContent?.split(":")[1]?.trim() || '';
+              const selling = div.querySelector("p:nth-of-type(7)")?.textContent?.split(":")[1]?.trim() || '';
+
+              rows.push({
+                Name: name,
+                Code: code,
+                Store: store,
+                Suq: suq,
+                "Store 72": store_72,
+                "Phoenix Suq": phoenix_suq,
+                "Cost Price": cost,
+                "Selling Price": selling
+              });
+            });
+
+            if (rows.length > 0) {
+              const safeSheetName = groupTitle.replace(/[\/\\?\[\]*:]/g, '').slice(0, 31);
+              const sheet = XLSX.utils.json_to_sheet(rows);
+              XLSX.utils.book_append_sheet(workbook, sheet, safeSheetName);
+            }
+          });
+
+          XLSX.writeFile(workbook, "products_by_group.xlsx");
+        });
+
+      </script>
+           
+  
+  
+  </body>
+  </html>

@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>User Page</title>
+  <link rel="stylesheet" href="../common/header.css">
+  <link rel="stylesheet" href="purchase_list.css" />
+  <!-- ExcelJS + FileSaver: needed for STYLED / formatted .xlsx export (colors, bold headers, borders, column widths) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet" />
+  <script src="https://kit.fontawesome.com/a9dbad3c27.js" crossorigin="anonymous"></script>
+  <script src="../common/dmincommon.js"></script>
+
+  <style>
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin: 20px 0;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .b{
+      font-weight: bold;
+    }
+
+    .tab-btn {
+      padding: 10px 20px;
+      background-color: #e0e0e0;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.3s;
+    }
+
+    .tab-btn.active {
+      background-color: #28a745;
+      color: white;
+    }
+
+    .tab-btn:hover {
+      background-color: #218838;
+      color: white;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .transfer-box {
+      background: white;
+      border-left: 4px solid #28a745;
+      padding: 20px;
+      margin: 15px 0;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .transfer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .transfer-header h3 {
+      margin: 0;
+      color: #333;
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .transfer-badge {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .transfer-badge.incoming {
+      background-color: #d4edda;
+      color: #155724;
+    }
+
+    .transfer-badge.transfer {
+      background-color: #cce5ff;
+      color: #004085;
+    }
+
+    .transfer-content {
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+
+    .transfer-image {
+      flex-shrink: 0;
+    }
+
+    .transfer-image img {
+      width: 200px;
+      height: 200px;
+      object-fit: cover;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .transfer-info {
+      flex: 1;
+      min-width: 300px;
+    }
+
+
+  .exportBtn {
+    background-color: #d91717;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    font-size: 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-bottom: 20px;
+    margin-right: 10px;
+  }
+
+  .exportBtn:hover {
+    background-color: #980e0e;
+  }
+
+  .export-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0;
+  }
+
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 15px;
+  }
+
+  .filter-btn {
+    padding: 8px 16px;
+    background-color: #f0f0f0;
+    border: 1px solid #ccc;
+    border-radius: 20px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+    color: #333;
+    transition: all 0.2s;
+  }
+
+  .filter-btn:hover {
+    background-color: #e0e0e0;
+  }
+
+  .filter-btn.active {
+    background-color: #007bff;
+    border-color: #007bff;
+    color: white;
+  }
+
+  .filter-count {
+    text-align: center;
+    color: #777;
+    font-size: 13px;
+    margin-bottom: 15px;
+  }
+
+    .transfer-details {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-bottom: 10px;
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: left;
+      padding: 8px 0;
+      border-bottom: 1px solid #eee;
+    }
+
+    .detail-row strong {
+      color: #555;
+    }
+
+    .detail-row span {
+      color: #333;
+    }
+
+    .transfer-flow {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      background-color: #f9f9f9;
+      border-radius: 5px;
+      margin: 10px 0;
+      flex-wrap: wrap;
+    }
+
+    .location-badge {
+      padding: 5px 10px;
+      background-color: #e9ecef;
+      border-radius: 5px;
+      font-weight: bold;
+    }
+
+    .arrow {
+      font-size: 20px;
+      color: #28a745;
+      font-weight: bold;
+    }
+
+    .amount-highlight {
+      background-color: #fff3cd;
+      padding: 5px 10px;
+      border-radius: 5px;
+      font-weight: bold;
+      color: #856404;
+    }
+
+    .timestamp {
+      font-size: 12px;
+      color: #999;
+      margin-top: 10px;
+    }
+
+    /* ---- Products tab ---- */
+    .product-box {
+      background: white;
+      border-left: 4px solid #007bff;
+      padding: 20px;
+      margin: 15px 0;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .product-content {
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+
+    .product-content img {
+      width: 160px;
+      height: 160px;
+      object-fit: cover;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      flex-shrink: 0;
+    }
+
+    .product-fields {
+      flex: 1;
+      min-width: 260px;
+    }
+
+    .stock-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 10px 0;
+    }
+
+    .stock-pill {
+      background-color: #eef4ff;
+      border: 1px solid #cfe0ff;
+      color: #1a4fa0;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .search-bar {
+      margin-bottom: 15px;
+    }
+
+    .search-bar input {
+      width: 100%;
+      max-width: 400px;
+      padding: 8px 12px;
+      border: 1px solid #ccc;
+      border-radius: 20px;
+      font-size: 14px;
+    }
+
+    /* ---- Screenshot OCR ---- */
+    .image-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .screenshot-entry {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin: 8px;
+      max-width: 480px;
+    }
+    .screenshot-entry .screenshot-img {
+      flex-shrink: 0;
+      width: 160px;
+      height: auto;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .screenshot-ocr {
+      flex: 1;
+      min-width: 180px;
+    }
+    .ocrBtn {
+      padding: 6px 12px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .ocrBtn:hover {
+      background-color: #0056b3;
+    }
+    .ocr-details {
+      font-size: 13px;
+      background: #f9f9f9;
+      border-radius: 6px;
+      padding: 8px;
+      text-align: left;
+    }
+    .ocr-details p {
+      margin: 3px 0;
+    }
+    .ocr-details details summary {
+      cursor: pointer;
+      color: #555;
+    }
+
+    @media (max-width: 480px) {
+      .screenshot-entry {
+        flex-direction: column;
+      }
+      .screenshot-entry .screenshot-img {
+        width: 130px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .transfer-content {
+        flex-direction: column;
+      }
+
+      .transfer-image img {
+        width: 150px;
+        height: 150px;
+      }
+
+      .transfer-info {
+        min-width: 100%;
+      }
+
+      .product-content {
+        flex-direction: column;
+      }
+
+      .product-content img {
+        width: 130px;
+        height: 130px;
+      }
+    }
+  </style>
+</head>
+<body>
+ 
+  <header class="header">
+    <div></div>
+    <img src="../byd.png" alt="BYD Furniture Logo" class="logo" />
+    <div></div>
+  </header>
+
+  <h1>📋 Records</h1>
+  
+  <!-- Tab Navigation -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('purchases', event)">💳 ሽያጭ</button>
+    <button class="tab-btn" onclick="switchTab('transfers', event)">📦 ገቢ</button>
+    <button class="tab-btn" onclick="switchTab('products', event)">🛋️ ምርቶች</button>
+  </div>
+
+  <!-- Loader -->
+  <div id="loader" style="display: flex; justify-content: center; align-items: center; height: 60vh;">
+      <iframe src="https://lottie.host/embed/0a2e16ad-d163-4be1-8c79-31a912d3893e/efW07Kdq39.lottie" 
+              style="width: 300px; height: 300px; border: none;"></iframe>
+  </div>
+
+  <!-- Purchases Tab -->
+  <div id="purchases" class="tab-content active">
+    <div class="export-buttons">
+      <button id="exportPurchasesBtn" class="exportBtn">⬇️ Export Purchases to Excel</button>
+      <button id="exportPurchasesByProductBtn" class="exportBtn">⬇️ Export Purchases (one row per product)</button>
+    </div>
+    <div id="purchaseContainer"></div>
+  </div>
+
+  <!-- Stock Transfers Tab -->
+  <div id="transfers" class="tab-content">
+    <div class="filter-bar">
+      <button class="filter-btn active" data-filter="all" onclick="setTransferFilter('all')">📋 All</button>
+      <button class="filter-btn" data-filter="incoming" onclick="setTransferFilter('incoming')">📥 From Outsider (In)</button>
+      <button class="filter-btn" data-filter="outgoing" onclick="setTransferFilter('outgoing')">📤 To Outsider (Out)</button>
+    </div>
+    <div class="export-buttons">
+      <button id="exportTransfersBtn" class="exportBtn">⬇️ ሁል ገቢዎችን ወደ Excel ቀይረው</button>
+      <button id="exportFilteredTransfersBtn" class="exportBtn">⬇️ ከውጪ የገቡቱን ወደ Excel ቀይረው</button>
+    </div>
+    <div id="transferFilterCount" class="filter-count"></div>
+    <div id="transferContainer"></div>
+  </div>
+
+  <!-- Products Tab -->
+  <div id="products" class="tab-content">
+    <div class="search-bar">
+      <input type="text" id="productSearchInput" placeholder="🔍 Search by name or code..." oninput="renderProducts()" />
+    </div>
+    <div class="export-buttons">
+      <button id="exportProductsBtn" class="exportBtn">⬇️ Export Products to Excel</button>
+    </div>
+    <div id="productFilterCount" class="filter-count"></div>
+    <div id="productContainer"></div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+  <script>
+
+      const firebaseConfig = {
+      apiKey: "AIzaSyBSncXH9TG_q9VyJcn377j7YKESFC-KChI",
+      authDomain: "byd-furniture-36585.firebaseapp.com",
+      databaseURL: "https://byd-furniture-36585-default-rtdb.firebaseio.com",
+      projectId: "byd-furniture-36585",
+      storageBucket: "byd-furniture-36585.appspot.com",
+      messagingSenderId: "133527815399",
+      appId: "1:133527815399:web:8ef671206d0478824ece42"
+    };
+  
+    // Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    const auth = firebase.auth();
+
+    // OCR backend endpoint (Railway) — see ocrScreenshotRoute.js for the server side
+    const OCR_ENDPOINT = "https://byfu-production-fe07.up.railway.app/api/ocr-screenshot";
+  
+    let allPurchaseRows = [];            // Button 1: one row per customer (products combined)
+    let allPurchaseRowsByProduct = [];   // Button 2: one row per product
+    let allTransfersRaw = [];   // raw transfer objects, sorted, unfiltered
+    let allProductsRaw = [];    // raw product objects (with their push-id), unfiltered
+    let productMapGlobal = {};
+    let currentTransferFilter = "all"; // 'all' | 'incoming' | 'outgoing'
+  
+    function hideLoader() {
+      document.getElementById("loader").style.display = "none";
+    }
+
+    function switchTab(tabName, evt) {
+      // Hide all tabs
+      document.getElementById("purchases").classList.remove("active");
+      document.getElementById("transfers").classList.remove("active");
+      document.getElementById("products").classList.remove("active");
+
+      // Remove active from all buttons
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.remove("active");
+      });
+
+      // Show selected tab and activate button
+      document.getElementById(tabName).classList.add("active");
+      const e = evt || window.event;
+      if (e && e.target) e.target.classList.add("active");
+    }
+  
+    // Redirect if not logged in
+    auth.onAuthStateChanged((user) => {
+      if (!user) {
+        window.location.href = "../loginpage.html";
+      } else {
+        loadAllData(); // load purchases, transfers, and products
+      }
+    });
+  
+    async function loadAllData() {
+      try {
+        const [productsSnap, screenshotsSnap, purchasesSnap, transfersSnap] = await Promise.all([
+          db.ref("products").once("value"),
+          db.ref("Screenshot_id").once("value"),
+          db.ref("purchases").once("value"),
+          db.ref("stock_transfers").once("value")
+        ]);
+  
+        const productMap = productsSnap.val() || {};
+        const screenshotMap = screenshotsSnap.val() || {};
+        const purchases = purchasesSnap.val() || {};
+        const transfers = transfersSnap.val() || {};
+
+        // Load purchases
+        loadPurchases(purchases, productMap, screenshotMap);
+
+        // Load stock transfers with product images
+        loadStockTransfers(transfers, productMap);
+
+        // Load full product catalog
+        loadProducts(productMap);
+  
+        hideLoader();
+      } catch (err) {
+        console.error("Error loading data:", err);
+        hideLoader();
+      }
+    }
+
+    function loadPurchases(purchases, productMap, screenshotMap) {
+      const container = document.getElementById("purchaseContainer");
+      container.innerHTML = ""; // clear before loading
+      allPurchaseRows = [];
+      allPurchaseRowsByProduct = [];
+  
+      Object.values(purchases).reverse().forEach(purchase => {
+        const box = document.createElement("div");
+        box.className = "purchase-box";
+  
+        // Build product list
+        const purchaseProducts = purchase.products || [];
+        const productHTML = purchaseProducts.map(prod => {
+          const img = productMap[prod.id]?.image || '../products/placeholder.jpg';
+          const imageUrl = img.startsWith('AgA') 
+            ? `https://byfu-production-fe07.up.railway.app/telegram-image/${img}`
+            : (img.startsWith('http') ? img : '../products/placeholder.jpg');
+  
+          return `
+            <div class="product-entry">
+              <div class="image-group">
+                <img src="${imageUrl}" class="product-img" alt="product" />
+                <div class="details">
+                  <p><strong>Name:</strong> ${prod.name}</p>
+                  <p><strong>Code:</strong> ${prod.code}</p>
+                  <p><strong>Price:</strong> ${prod.price} birr</p>
+                  <p><strong>Qty:</strong> ${prod.qty}</p>
+                  <p><strong>Choice:</strong> ${prod.choice}</p>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        // Shared customer-level fields
+        const base = {
+          Customer: purchase.customerName || '',
+          Date: purchase.date || '',
+          Seller: purchase.nameofseller || ''
+        };
+        const flags = {
+          FullPayment: purchase.fullPayment ? 'Yes' : 'No',
+          Funnel: purchase.funnel || '',
+          FullSet: purchase.fullSet ? 'Yes' : 'No',
+          MobileBank: purchase.mobileBank ? 'Yes' : 'No'
+        };
+
+        // Button 1: one export row per customer/purchase, with all their products combined
+        allPurchaseRows.push({
+          ...base,
+          Products: purchaseProducts.map(prod => prod.name || '').join(", "),
+          ProductCodes: purchaseProducts.map(prod => prod.code || '').join(", "),
+          TotalQty: purchaseProducts.reduce((sum, prod) => sum + (Number(prod.qty) || 0), 0),
+          TotalPrice: purchaseProducts.reduce((sum, prod) => sum + (Number(prod.price) || 0) * (Number(prod.qty) || 1), 0),
+          Choices: purchaseProducts.map(prod => prod.choice || '').filter(Boolean).join(", "),
+          ...flags
+        });
+
+        // Button 2: one export row per PRODUCT (customer info repeats on each row)
+        if (purchaseProducts.length === 0) {
+          // keep purchases that have no products so they don't vanish from the export
+          allPurchaseRowsByProduct.push({
+            ...base,
+            ProductName: '',
+            ProductCode: '',
+            Price: '',
+            Qty: '',
+            LineTotal: '',
+            Choice: '',
+            ...flags
+          });
+        } else {
+          purchaseProducts.forEach(prod => {
+            const price = Number(prod.price) || 0;
+            const qty = Number(prod.qty) || 0;
+            allPurchaseRowsByProduct.push({
+              ...base,
+              ProductName: prod.name || '',
+              ProductCode: prod.code || '',
+              Price: price,
+              Qty: qty,
+              LineTotal: price * qty,
+              Choice: prod.choice || '',
+              ...flags
+            });
+          });
+        }
+  
+        // Screenshots (each shown with its OCR'd payment details beside it)
+        const screenshots = (purchase.screenshotIds || []).map(id => {
+          const code = screenshotMap[id];
+          if (!code) return '';
+          const src = `https://byfu-production-fe07.up.railway.app/telegram-image/${code.image}`;
+          const cached = code.ocrResult; // set once runOcr() has run for this screenshot
+
+          return `
+            <div class="screenshot-entry">
+              <img src="${src}" class="screenshot-img" alt="screenshot" />
+              <div class="screenshot-ocr" id="ocr-${id}">
+                ${cached
+                  ? renderOcrDetails(cached)
+                  : `<button type="button" class="ocrBtn" onclick="runOcr('${id}','${code.image}')">🔍 Read details</button>`}
+              </div>
+            </div>
+          `;
+        }).join("");
+  
+        // Final purchase box
+        box.innerHTML = `
+          <h2>${purchase.customerName || 'Unknown Customer'}</h2>
+          <p><strong>Date:</strong> ${purchase.date || 'N/A'}</p>
+          <p><strong>Seller:</strong> ${purchase.nameofseller || 'N/A'}</p>
+          <p><strong>Funnel:</strong> ${purchase.funnel || 'N/A'}</p>
+          <p><strong>Full Payment:</strong> ${purchase.fullPayment ? '✅' : '❌'} | 
+             <strong>Full Set:</strong> ${purchase.fullSet ? '✅' : '❌'} | 
+             <strong>Mobile Bank:</strong> ${purchase.mobileBank ? '✅' : '❌'}</p>
+  
+          <div class="section">
+            <h3>🛍️ Products</h3>
+            ${productHTML}
+          </div>
+  
+          <div class="section">
+            <h3>🖼️ Screenshots</h3>
+            <div class="image-group">${screenshots}</div>
+          </div>
+        `;
+  
+        container.appendChild(box);
+      });
+    }
+
+    // ---------- Screenshot OCR: render + fetch ----------
+
+    function renderOcrDetails(r) {
+      if (!r) return '';
+      return `
+        <div class="ocr-details">
+          ${r.amount ? `<p><strong>Amount:</strong> ${r.amount}</p>` : ''}
+          ${r.sender_name ? `<p><strong>Sender:</strong> ${r.sender_name}</p>` : ''}
+          ${r.receiver_name ? `<p><strong>Receiver:</strong> ${r.receiver_name}</p>` : ''}
+          ${r.bank_name ? `<p><strong>Bank:</strong> ${r.bank_name}</p>` : ''}
+          ${r.transaction_reference ? `<p><strong>Ref:</strong> ${r.transaction_reference}</p>` : ''}
+          ${r.date ? `<p><strong>Date:</strong> ${r.date}</p>` : ''}
+          ${r.raw_text ? `<details><summary>Full text</summary><p>${r.raw_text}</p></details>` : ''}
+        </div>
+      `;
+    }
+
+    async function runOcr(screenshotId, imageCode) {
+      const container = document.getElementById(`ocr-${screenshotId}`);
+      container.innerHTML = "⏳ Reading...";
+      try {
+        const res = await fetch(OCR_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ code: imageCode })
+        });
+        if (!res.ok) throw new Error(`OCR request failed: ${res.status}`);
+        const data = await res.json();
+
+        container.innerHTML = renderOcrDetails(data.result);
+
+        // Cache the result on the Screenshot_id node so we don't re-run OCR
+        // the next time this page loads.
+        db.ref(`Screenshot_id/${screenshotId}/ocrResult`).set(data.result);
+      } catch (err) {
+        console.error("OCR error:", err);
+        container.innerHTML = `⚠️ Failed to read screenshot <button type="button" class="ocrBtn" onclick="runOcr('${screenshotId}','${imageCode}')">Retry</button>`;
+      }
+    }
+
+    // ---------- Stock Transfers: load, filter, render ----------
+
+    function loadStockTransfers(transfers, productMap) {
+      productMapGlobal = productMap;
+
+      // Sort transfers by date (newest first) and keep as raw list for filtering
+      allTransfersRaw = Object.values(transfers || {}).sort((a, b) => {
+        return new Date(b.timestamp || 0) - new Date(a.timestamp || 0);
+      });
+
+      renderTransfers();
+    }
+
+    // A transfer counts as "involving the outsider" as the incoming source
+    // or as the outgoing destination.
+    function isFromOutsider(transfer) {
+      return !!(transfer.from && transfer.from.toString().toUpperCase() === "OUTSIDER");
+    }
+    function isToOutsider(transfer) {
+      return !!(transfer.to && transfer.to.toString().toUpperCase() === "OUTSIDER");
+    }
+
+    function filterTransfers(list, filterType) {
+      if (filterType === "incoming") return list.filter(isFromOutsider);
+      if (filterType === "outgoing") return list.filter(isToOutsider);
+      return list; // 'all'
+    }
+
+    function setTransferFilter(filterType) {
+      currentTransferFilter = filterType;
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.filter === filterType);
+      });
+      renderTransfers();
+    }
+
+    function getProductImageForTransfer(transfer, productMap) {
+      let productImage = '../products/placeholder.jpg';
+      const productCode = transfer.product_code || transfer.code;
+
+      for (let key in productMap) {
+        if (productMap[key].code === productCode) {
+          const img = productMap[key].image;
+          if (img) {
+            productImage = img.startsWith('AgA')
+              ? `https://byfu-production-fe07.up.railway.app/telegram-image/${img}`
+              : (img.startsWith('http') ? img : '../products/placeholder.jpg');
+          }
+          break;
+        }
+      }
+      return productImage;
+    }
+
+    function buildTransferBox(transfer, productMap) {
+      const box = document.createElement("div");
+      box.className = "transfer-box";
+
+      const isIncoming = transfer.type === "incoming";
+      const typeLabel = isIncoming ? "📥 Incoming Stock" : "🔄 Stock Transfer";
+      const badgeClass = isIncoming ? "incoming" : "transfer";
+
+      const date = new Date(transfer.timestamp).toLocaleString();
+      const productImage = getProductImageForTransfer(transfer, productMap);
+
+      let detailsHTML = '';
+
+      if (isIncoming) {
+        detailsHTML = `
+          <div class="transfer-flow">
+            <span class="location-badge">🚚 ${transfer.from.toUpperCase() === "OUTSIDER" ? "ከውጪ" : transfer.from.toUpperCase()}</span>
+            <span class="arrow">→</span>
+            <span class="location-badge">${transfer.to.toUpperCase() == "SUQ" ? "ወደ BYD" : transfer.to.toUpperCase()}</span>
+            <span class="amount-highlight">+${transfer.amount} units</span>
+          </div>
+          <div class="transfer-details">
+            <div class="detail-row">
+              <strong>ከማስተላለፉ በፊት የነበር ፍሬ:</strong>
+              <span>${transfer.before_amount || 0}</span>
+            </div>
+            <div class="detail-row">
+              <strong>ከተላለፈ ብሃላ ያለ ፍሬ:</strong>
+              <span>${transfer.after_amount || 0}</span>
+            </div>
+          </div>
+        `;
+      } else {
+        detailsHTML = `
+          <div class="transfer-flow">
+            <span class="location-badge">${transfer.from.toUpperCase()}</span>
+            <span class="arrow">→</span>
+            <span class="location-badge">${transfer.to.toUpperCase()}</span>
+            <span class="amount-highlight">${transfer.amount} units</span>
+          </div>
+          <div class="transfer-details">
+            <div class="detail-row">
+              <strong>በፊት ከነበረበት:</strong>
+              <span>${transfer.before_from || 0} <i class="fa-solid fa-arrow-right-long"></i> ${transfer.after_from || 0}</span>
+            </div>
+            <div class="detail-row">
+              <strong>አሁን ካለበት:</strong>
+              <span>${transfer.before_to || 0} <i class="fa-solid fa-arrow-right-long"></i> ${transfer.after_to || 0}</span>
+            </div>
+
+          </div>
+        `;
+      }
+
+      box.innerHTML = `
+        <div class="transfer-header">
+          <h3>${typeLabel}</h3>
+          <span class="transfer-badge ${badgeClass}">${transfer.type.toUpperCase()}</span>
+        </div>
+        
+        <div class="transfer-content">
+          <div class="transfer-image">
+            <img src="${productImage}" alt="Product" />
+          </div>
+          
+          <div class="transfer-info">
+            <div class="transfer-details">
+              <div class="detail-row">
+                <strong class="b">የእቃ ስም:</strong>
+                <span>${transfer.product_name || 'N/A'}</span>
+              </div>
+              <div class="detail-row">
+                <strong>ኮድ:</strong>
+                <span>${transfer.product_code || transfer.code || 'N/A'}</span>
+              </div>
+              <div class="detail-row">
+                <strong>${transfer.note ? "Note:" : ""}</strong>
+                <span>${transfer.note || ''}</span>
+              </div>
+            </div>
+            ${detailsHTML}
+            <div class="timestamp">
+              📅 ${date}
+            </div>
+          </div>
+        </div>
+      `;
+
+      return box;
+    }
+
+function transferToExportRow(transfer) {
+  const date = new Date(transfer.timestamp).toLocaleString();
+  const isIncoming = transfer.type === "incoming";
+
+  // "Place (before==>after)"
+  const withChange = (place, before, after) =>
+    `${place || ''} (${before ?? 0}==>${after ?? 0})`;
+
+  const from = isIncoming
+    ? (transfer.from || '')   // incoming: source is the outsider, no stock to track
+    : withChange(transfer.from, transfer.before_from, transfer.after_from);
+
+  const to = isIncoming
+    ? withChange(transfer.to, transfer.before_amount, transfer.after_amount)
+    : withChange(transfer.to, transfer.before_to, transfer.after_to);
+
+  return {
+    Note: transfer.note || '',
+    ProductCode: transfer.product_code || transfer.code || '',
+    ProductName: transfer.product_name || '',
+    Date: transfer.date_added ? new Date(transfer.date_added).toLocaleString() : date,
+    Funnel: transfer.funnel || '',
+    Amount: transfer.amount || '',
+    From: from,
+    To: to
+  };
+}
+
+    function renderTransfers() {
+      const container = document.getElementById("transferContainer");
+      const countLabel = document.getElementById("transferFilterCount");
+      container.innerHTML = "";
+
+      const filtered = filterTransfers(allTransfersRaw, currentTransferFilter);
+
+      const labels = {
+        all: "transfer(s) total",
+        incoming: "incoming transfer(s) from Outsider",
+        outgoing: "outgoing transfer(s) to Outsider"
+      };
+      countLabel.textContent = `${filtered.length} ${labels[currentTransferFilter]}`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = "<p style='text-align: center; color: #999; padding: 40px;'>No stock transfers to show</p>";
+        return;
+      }
+
+      filtered.forEach(transfer => {
+        container.appendChild(buildTransferBox(transfer, productMapGlobal));
+      });
+    }
+
+    // ---------- Products: load, search, render ----------
+
+    function resolveProductImage(img) {
+      if (!img) return '../products/placeholder.jpg';
+      if (img.startsWith('AgA')) return `https://byfu-production-fe07.up.railway.app/telegram-image/${img}`;
+      if (img.startsWith('http')) return img;
+      return '../products/placeholder.jpg';
+    }
+
+    function loadProducts(productMap) {
+      // Keep every field, plus the Firebase push-id as "id", sorted newest first
+      allProductsRaw = Object.entries(productMap || {})
+        .map(([id, p]) => ({ id, ...p }))
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      renderProducts();
+    }
+
+    function buildProductBox(p) {
+      const box = document.createElement("div");
+      box.className = "product-box";
+
+      const imageUrl = resolveProductImage(p.image);
+      const created = p.createdAt ? new Date(p.createdAt).toLocaleString() : 'N/A';
+
+      // Show every stock-location field that exists on this record (schema can vary product to product)
+      const knownStockFields = { amount_store: '🏬 Store', amount_suq: '🏪 Suq', amount_phoenix_suq: '🏪 Phoenix Suq', amount_store_72: '🏬 Store 72' };
+      const stockPills = Object.keys(knownStockFields)
+        .filter(key => p[key] !== undefined)
+        .map(key => `<span class="stock-pill">${knownStockFields[key]}: ${p[key]}</span>`)
+        .join("");
+
+      // Catch any other amount_* fields not in the known list above, so nothing is hidden
+      const extraStockPills = Object.keys(p)
+        .filter(key => key.startsWith('amount_') && !knownStockFields[key])
+        .map(key => `<span class="stock-pill">${key}: ${p[key]}</span>`)
+        .join("");
+
+      box.innerHTML = `
+        <div class="product-content">
+          <img src="${imageUrl}" alt="${p.name || 'product'}" />
+          <div class="product-fields">
+            <div class="detail-row"><strong class="b">Name:</strong><span>${p.name || 'N/A'}</span></div>
+            <div class="detail-row"><strong>Code:</strong><span>${p.code || 'N/A'}</span></div>
+            <div class="detail-row"><strong>Selling Price:</strong><span>${p.selling || 'N/A'} birr</span></div>
+            <div class="detail-row"><strong>Firebase ID:</strong><span>${p.id}</span></div>
+            <div class="detail-row"><strong>Created By:</strong><span>${p.createdBy || 'N/A'}</span></div>
+            <div class="detail-row"><strong>Created At:</strong><span>${created}</span></div>
+            <div class="stock-pills">${stockPills}${extraStockPills}</div>
+          </div>
+        </div>
+      `;
+
+      return box;
+    }
+
+    function productToExportRow(p) {
+      const created = p.createdAt ? new Date(p.createdAt).toLocaleString() : '';
+      return {
+        FirebaseID: p.id,
+        Code: p.code || '',
+        Name: p.name || '',
+        SellingPrice: p.selling || '',
+        AmountStore: p.amount_store ?? '',
+        AmountSuq: p.amount_suq ?? '',
+        AmountPhoenixSuq: p.amount_phoenix_suq ?? '',
+        AmountStore72: p.amount_store_72 ?? '',
+        CreatedBy: p.createdBy || '',
+        CreatedAt: created
+      };
+    }
+
+    function renderProducts() {
+      const container = document.getElementById("productContainer");
+      const countLabel = document.getElementById("productFilterCount");
+      const searchTerm = (document.getElementById("productSearchInput").value || '').trim().toLowerCase();
+      container.innerHTML = "";
+
+      const filtered = !searchTerm ? allProductsRaw : allProductsRaw.filter(p =>
+        (p.name || '').toLowerCase().includes(searchTerm) ||
+        (p.code || '').toLowerCase().includes(searchTerm)
+      );
+
+      countLabel.textContent = `${filtered.length} product(s)`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = "<p style='text-align: center; color: #999; padding: 40px;'>No products to show</p>";
+        return;
+      }
+
+      filtered.forEach(p => container.appendChild(buildProductBox(p)));
+    }
+  
+    // ---------- Grouped export: Samhar, then Sifan, then everyone else ----------
+
+    function groupPurchaseRowsBySeller(rows) {
+      const norm = s => (s || '').toString().trim().toLowerCase();
+      const samhar = rows.filter(r => norm(r.Seller) === 'samhar');
+      const sifan = rows.filter(r => norm(r.Seller) === 'sifan');
+      const usedRows = new Set([...samhar, ...sifan]);
+      const others = rows.filter(r => !usedRows.has(r));
+      return [
+        { label: 'Samhar', rows: samhar },
+        { label: 'Sifan', rows: sifan },
+        { label: 'Others', rows: others }
+      ].filter(g => g.rows.length > 0);
+    }
+
+    async function exportGroupedPurchasesExcel(rows, sheetName, fileName) {
+      if (!rows || rows.length === 0) {
+        alert("No data to export.");
+        return;
+      }
+
+      const groups = groupPurchaseRowsBySeller(rows);
+      const headers = Object.keys(rows[0]);
+
+      const workbook = new ExcelJS.Workbook();
+      workbook.creator = "BYD Furniture";
+      workbook.created = new Date();
+
+      const sheet = workbook.addWorksheet(sheetName, {
+        views: [{ state: "frozen", ySplit: 1 }]
+      });
+
+      sheet.columns = headers.map(h => ({
+        header: h,
+        key: h,
+        width: Math.max(h.length + 4, 14)
+      }));
+
+      // Header row styling
+      const headerRow = sheet.getRow(1);
+      headerRow.height = 22;
+      headerRow.eachCell(cell => {
+        cell.font = { bold: true, color: { argb: "FFFFFFFF" }, size: 12 };
+        cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF28A745" } };
+        cell.alignment = { vertical: "middle", horizontal: "center" };
+        cell.border = {
+          top: { style: "thin" }, left: { style: "thin" },
+          bottom: { style: "thin" }, right: { style: "thin" }
+        };
+      });
+
+      groups.forEach((group, groupIndex) => {
+        // Bold group label row (merged across all columns)
+        const labelRow = sheet.addRow([`${group.label} (${group.rows.length})`]);
+        sheet.mergeCells(labelRow.number, 1, labelRow.number, headers.length);
+        labelRow.getCell(1).font = { bold: true, size: 12, color: { argb: "FF1A4FA0" } };
+        labelRow.getCell(1).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFEEF4FF" } };
+        labelRow.getCell(1).alignment = { vertical: "middle", horizontal: "left" };
+
+        // Data rows for this group, with zebra striping
+        group.rows.forEach((r, i) => {
+          const row = sheet.addRow(r);
+          row.eachCell(cell => {
+            cell.border = {
+              top: { style: "thin", color: { argb: "FFE0E0E0" } },
+              left: { style: "thin", color: { argb: "FFE0E0E0" } },
+              bottom: { style: "thin", color: { argb: "FFE0E0E0" } },
+              right: { style: "thin", color: { argb: "FFE0E0E0" } }
+            };
+            cell.alignment = { vertical: "middle" };
+          });
+          if (i % 2 === 1) {
+            row.eachCell(cell => {
+              cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF4F6F4" } };
+            });
+          }
+        });
+
+        // 2 empty rows between groups (not after the last one)
+        if (groupIndex < groups.length - 1) {
+          sheet.addRow([]);
+          sheet.addRow([]);
+        }
+      });
+
+      // Auto-fit-ish column widths based on content
+      sheet.columns.forEach(col => {
+        let maxLength = col.header ? col.header.toString().length : 10;
+        col.eachCell({ includeEmpty: true }, cell => {
+          const len = cell.value !== null && cell.value !== undefined ? cell.value.toString().length : 0;
+          if (len > maxLength) maxLength = len;
+        });
+        col.width = Math.min(Math.max(maxLength + 2, 12), 40);
+      });
+
+      const buffer = await workbook.xlsx.writeBuffer();
+      const blob = new Blob([buffer], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      });
+      saveAs(blob, fileName);
+    }
+
+    // ---------- Formatted (styled) Excel export via ExcelJS ----------
+
+    async function exportFormattedExcel(rows, sheetName, fileName) {
+      if (!rows || rows.length === 0) {
+        alert("No data to export.");
+        return;
+      }
+
+      const workbook = new ExcelJS.Workbook();
+      workbook.creator = "BYD Furniture";
+      workbook.created = new Date();
+
+      const sheet = workbook.addWorksheet(sheetName, {
+        views: [{ state: "frozen", ySplit: 1 }]
+      });
+
+      const headers = Object.keys(rows[0]);
+      sheet.columns = headers.map(h => ({
+        header: h,
+        key: h,
+        width: Math.max(h.length + 4, 14)
+      }));
+
+      rows.forEach(r => sheet.addRow(r));
+
+      // Header row styling
+      const headerRow = sheet.getRow(1);
+      headerRow.height = 22;
+      headerRow.eachCell(cell => {
+        cell.font = { bold: true, color: { argb: "FFFFFFFF" }, size: 12 };
+        cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF28A745" } };
+        cell.alignment = { vertical: "middle", horizontal: "center" };
+        cell.border = {
+          top: { style: "thin" }, left: { style: "thin" },
+          bottom: { style: "thin" }, right: { style: "thin" }
+        };
+      });
+
+      // Data row styling: light border + zebra striping
+      sheet.eachRow((row, rowNumber) => {
+        if (rowNumber === 1) return;
+        row.eachCell(cell => {
+          cell.border = {
+            top: { style: "thin", color: { argb: "FFE0E0E0" } },
+            left: { style: "thin", color: { argb: "FFE0E0E0" } },
+            bottom: { style: "thin", color: { argb: "FFE0E0E0" } },
+            right: { style: "thin", color: { argb: "FFE0E0E0" } }
+          };
+          cell.alignment = { vertical: "middle" };
+        });
+        if (rowNumber % 2 === 0) {
+          row.eachCell(cell => {
+            cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF4F6F4" } };
+          });
+        }
+      });
+
+      // Auto-fit-ish column widths based on content
+      sheet.columns.forEach(col => {
+        let maxLength = col.header ? col.header.toString().length : 10;
+        col.eachCell({ includeEmpty: true }, cell => {
+          const len = cell.value !== null && cell.value !== undefined ? cell.value.toString().length : 0;
+          if (len > maxLength) maxLength = len;
+        });
+        col.width = Math.min(Math.max(maxLength + 2, 12), 40);
+      });
+
+      // Auto-filter across the header row
+      const lastColLetter = sheet.getColumn(headers.length).letter;
+      sheet.autoFilter = { from: "A1", to: `${lastColLetter}1` };
+
+      const buffer = await workbook.xlsx.writeBuffer();
+      const blob = new Blob([buffer], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      });
+      saveAs(blob, fileName);
+    }
+
+    // Export Purchases button (one row per customer, products combined)
+    document.getElementById("exportPurchasesBtn").addEventListener("click", () => {
+      exportGroupedPurchasesExcel(allPurchaseRows, "Purchases", "purchases.xlsx");
+    });
+
+    // Export Purchases button (one row per product)
+    document.getElementById("exportPurchasesByProductBtn").addEventListener("click", () => {
+      exportGroupedPurchasesExcel(allPurchaseRowsByProduct, "Purchases by Product", "purchases_by_product.xlsx");
+    });
+
+    // Export ALL Transfers button
+    document.getElementById("exportTransfersBtn").addEventListener("click", () => {
+      const rows = allTransfersRaw.map(transferToExportRow);
+      exportFormattedExcel(rows, "Stock Transfers", "stock_transfers_all.xlsx");
+    });
+
+    // Export currently FILTERED Transfers button
+    document.getElementById("exportFilteredTransfersBtn").addEventListener("click", () => {
+      const filtered = filterTransfers(allTransfersRaw, currentTransferFilter);
+      const rows = filtered.map(transferToExportRow);
+      const fileSuffix = currentTransferFilter === "all" ? "all" :
+        (currentTransferFilter === "incoming" ? "from_outsider" : "to_outsider");
+      exportFormattedExcel(rows, "Filtered Transfers", `stock_transfers_${fileSuffix}.xlsx`);
+    });
+
+    // Export Products button
+    document.getElementById("exportProductsBtn").addEventListener("click", () => {
+      const rows = allProductsRaw.map(productToExportRow);
+      exportFormattedExcel(rows, "Products", "products.xlsx");
+    });
+  </script>
+  
+</body>
+</html>

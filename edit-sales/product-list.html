@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>User Page</title>
+  <link rel="stylesheet" href="../common/header.css">
+  <link rel="stylesheet" href="product-list.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet" />
+  <script src="https://kit.fontawesome.com/a9dbad3c27.js" crossorigin="anonymous"></script>
+  <script src="../common/admincommon.j"></script>
+</head>
+<body>
+
+  <header class="header">
+    <div></div>
+    <img src="../byd.png" alt="BYD Furniture Logo" class="logo" />
+    <div></div>
+  </header>
+    
+  <!-- Loader -->
+<div id="loader" style="display: flex; justify-content: center; align-items: center; height: 60vh;">
+    <iframe src="https://lottie.host/embed/0a2e16ad-d163-4be1-8c79-31a912d3893e/efW07Kdq39.lottie" 
+            style="width: 300px; height: 300px; border: none;"></iframe>
+  </div>
+ 
+
+  <div class="products" style="visibility: hidden; opacity: 0;"></div>
+  
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script> 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+  
+    <script>
+        const firebaseConfig = {
+          apiKey: "AIzaSyBSncXH9TG_q9VyJcn377j7YKESFC-KChI",
+          authDomain: "byd-furniture-36585.firebaseapp.com",
+          databaseURL: "https://byd-furniture-36585-default-rtdb.firebaseio.com",
+          projectId: "byd-furniture-36585",
+          storageBucket: "byd-furniture-36585.firebasestorage.app",
+          messagingSenderId: "133527815399",
+          appId: "1:133527815399:web:8ef671206d0478824ece42",
+          measurementId: "G-FLTWX2E8WX"
+        };
+      
+        const codeTypes = {
+          '00': '🛋️ List of Sofas',
+          '02': '🍽️ List of Dining Tables',
+          '03': '🪑 List of Chairs',
+          '04': '🪞 List of Center Tables',
+          '05': '🛏️ List of Beds',
+          '06': '🚗 List of Gari',
+          '07': '☕ List of Coffee Tables',
+          '08': '🖼️ List of Photo Frames',
+          '09': '📚 List of Mentafs',
+          '10': '💡 List of Mabrat',
+          '20': '🛋️ List of Consoles',
+          '30': '📺 List of TV Stands',
+          '40': '🎭 List of Ababa Maskemecha',
+          '50': '🛏️ List of Ferash',
+          '60': '🛋️ List of Fur',
+          '70': '🖥 List of desks',
+          '80': '🛏️ List of Bed Side',
+          '90': '🛋️ List of Comforts',
+        };
+      
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+      
+        window.onload = function () {
+          const container = document.querySelector(".products");
+      
+          firebase.auth().onAuthStateChanged(async user => {
+            if (!user) {
+              await firebase.auth().signInAnonymously().catch(err => {
+                console.error("Anonymous login failed", err);
+              });
+              return;
+            }
+      
+            const [productsSnapshot, purchasesSnapshot, addedSnapshot] = await Promise.all([
+              db.ref("products").once("value"),
+              db.ref("purchases").once("value"),
+              db.ref("added_product").once("value")
+            ]);
+      
+            const products = productsSnapshot.val();
+            const purchases = purchasesSnapshot.val();
+            const addedProducts = addedSnapshot.val();
+      
+            if (!products) return container.innerHTML = "<p>No products found.</p>";
+      
+            const productHistory = {};
+            const additionHistory = {};
+      
+            if (purchases) {
+              Object.values(purchases).forEach(p => {
+                (p.products || []).forEach(prod => {
+                  const code = prod.code;
+                  if (!productHistory[code]) productHistory[code] = [];
+                  productHistory[code].push({
+                    date: p.date,
+                    seller: p.nameofseller,
+                    buyer: p.customerName,
+                    qty: prod.qty || 1
+                  });
+                });
+              });
+            }
+      
+            if (addedProducts) {
+              Object.values(addedProducts).forEach(a => {
+                const code = a.code;
+                if (!additionHistory[code]) additionHistory[code] = [];
+                additionHistory[code].push({
+                  amount: a.amount_added,
+                  location: a.location,
+                  newAmount: a["new-amount"],
+                  date: new Date(a.date_added).toLocaleString()
+                });
+              });
+            }
+      
+            const sortedEntries = Object.entries(products).sort((a, b) => {
+              const codeA = a[1].code?.substring(0, 2) || "99";
+              const codeB = b[1].code?.substring(0, 2) || "99";
+              return codeA.localeCompare(codeB);
+            });
+      
+            const groups = {};
+      
+            sortedEntries.forEach(([key, product]) => {
+              const codePrefix = product.code?.substring(0, 2) || "99";
+      
+              if (!groups[codePrefix]) {
+                const groupTitle = document.createElement("h2");
+                groupTitle.textContent = codeTypes[codePrefix] || `📦 Other Products (${codePrefix})`;
+                groupTitle.className = "group-title";
+                container.appendChild(groupTitle);
+      
+                const groupContainer = document.createElement("div");
+                groupContainer.className = "group-content hidden";
+                container.appendChild(groupContainer);
+      
+                groupTitle.addEventListener("click", () => {
+                  groupContainer.classList.toggle("hidden");
+                });
+      
+                groups[codePrefix] = groupContainer;
+              }
+      
+              const image = product.image?.startsWith("AgA")
+                ? `https://byfu-production-fe07.up.railway.app/telegram-image/${product.image}`
+                : (product.image?.startsWith("http") ? product.image : "../products/placeholder.jpg");
+      
+              const div = document.createElement("div");
+              div.className = "product";
+              div.setAttribute("data-id", key);
+      
+              const history = productHistory[product.code] || [];
+              const historyHtml = history.map(h => `
+                <li>
+                  <strong>${h.date}</strong> - ${h.price} birr by ${h.seller} (to ${h.buyer}) - Qty: ${h.qty}
+                </li>`).join('');
+      
+              const additions = additionHistory[product.code] || [];
+              const additionHtml = additions.map(a => `
+                <li>
+                  <strong>${a.date}</strong> - Added ${a.amount} pcs to ${a.location} (Now: ${a.newAmount})
+                </li>`).join('');
+      
+        div.innerHTML = `
+          <img src="${image}" alt="${product.name}" />
+          <div class="product-details">
+            <h1>${product.name || 'Unnamed Product'}</h1>
+            <p><strong>Code:</strong> ${product.code || 'N/A'}</p>
+            <p><strong>Store:</strong> ${product.amount_store || 0} pcs</p>
+            <p><strong>Suq:</strong> ${product.amount_suq || 0} pcs</p>
+            <p><strong>Phoenix:</strong> ${product.amount_phoenix_suq || 0} pcs</p>
+            <p><strong>Store 72:</strong> <span class="store72-value">${product.amount_store_72 || 0}</span> pcs</p>
+            ${historyHtml ? `` : ''}
+            ${additionHtml ? `` : ''}
+            <p><strong>Store bulbula:</strong> ${product.amount_bulubula || 0} pcs</p>
+            <p><strong>Store 49:</strong> ${product.amount_store_49 || 0} pcs</p>
+            <p><strong>extra:</strong> ${product.amount_store_extra || 0} pcs</p>
+
+            <div class="product-buttons">
+              <input type="number" class="store72-input" placeholder="Store 72 amount" min="0" />
+              <button class="save-store72-btn">💾 Save</button>
+              <button class="add-btn">➕ Add Product</button>
+            </div>
+          </div>
+        `;
+
+        const addBtn = div.querySelector(".add-btn");
+        const store72Input = div.querySelector(".store72-input");
+        const saveStore72Btn = div.querySelector(".save-store72-btn");
+        const store72ValueSpan = div.querySelector(".store72-value");
+
+        saveStore72Btn.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          const value = parseInt(store72Input.value, 10);
+
+          if (isNaN(value) || value < 0) {
+            alert("Please enter a valid number.");
+            return;
+          }
+
+          saveStore72Btn.disabled = true;
+          saveStore72Btn.textContent = "Saving...";
+
+          try {
+            await db.ref(`products/${key}`).update({ amount_store_72: value });
+            store72ValueSpan.textContent = value;
+            store72Input.value = "";
+            saveStore72Btn.textContent = "✅ Saved";
+          } catch (err) {
+            console.error("Failed to save store 72 amount:", err);
+            saveStore72Btn.textContent = "❌ Error";
+          } finally {
+            setTimeout(() => {
+              saveStore72Btn.disabled = false;
+              saveStore72Btn.textContent = "💾 Save";
+            }, 1500);
+          }
+        });
+
+        // Prevent the input/button clicks from triggering the row's own click handler
+        store72Input.addEventListener("click", (e) => e.stopPropagation());
+
+        addBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          localStorage.setItem("selectedProductFull", JSON.stringify({ key, ...product }));
+          window.location.href = "add-product.html";
+        });
+              div.addEventListener("click", () => {
+                const fullData = {
+                  key,
+                  ...product,
+                  image,
+                  purchaseHistory: history,
+                  addedStock: additions
+                };
+                localStorage.setItem("selectedProductFull", JSON.stringify(fullData));
+                window.location.href = "display.html";
+              });
+      
+              hideLoader();
+              groups[codePrefix].appendChild(div);
+            });
+          });
+        };
+      
+        function hideLoader() {
+          document.getElementById("loader").style.display = "none";
+          document.querySelector(".products").style.visibility = "visible";
+          document.querySelector(".products").style.opacity = "1";
+        }
+
+      </script>
+           
+  
+  
+  </body>
+  </html>
+  

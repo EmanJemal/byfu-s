@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Generate Report</title>
+  <link rel="stylesheet" href="../common/header.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://kit.fontawesome.com/a9dbad3c27.js" crossorigin="anonymous"></script>
+  <!-- ExcelJS + FileSaver: styled .xlsx export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+  <script src="../common/admincommon.j"></script>
+
+  <style>
+    :root {
+      --green: #1f9d4d;
+      --green-dark: #146c34;
+      --green-soft: #e6f6ec;
+      --blue: #2563eb;
+      --blue-soft: #e8efff;
+      --orange: #f59e0b;
+      --orange-soft: #fff4dc;
+      --ink: #1c2530;
+      --muted: #6b7686;
+      --line: #e6eaf0;
+      --bg: #f3f6f9;
+      --card: #ffffff;
+      --shadow: 0 6px 24px rgba(20, 40, 70, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    .page {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 16px 60px;
+    }
+
+    /* ---------- Hero ---------- */
+    .hero {
+      background: linear-gradient(135deg, var(--green-dark), var(--green) 60%, #38c172);
+      color: white;
+      border-radius: 20px;
+      padding: 28px 28px 24px;
+      margin: 18px 0 20px;
+      box-shadow: var(--shadow);
+    }
+    .hero h1 { margin: 0 0 4px; font-size: 26px; }
+    .hero p { margin: 0; opacity: 0.9; font-size: 14px; }
+
+    /* ---------- Filter panel ---------- */
+    .panel {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+    }
+
+    .field label.lbl {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+
+    .field input[type="date"],
+    .field select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+      background: #fafbfc;
+      color: var(--ink);
+    }
+    .field input:focus, .field select:focus {
+      outline: none;
+      border-color: var(--green);
+      background: white;
+    }
+
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0 4px; }
+    .chip {
+      border: 1.5px solid var(--line);
+      background: white;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      color: var(--ink);
+      transition: all .15s;
+    }
+    .chip:hover { border-color: var(--green); color: var(--green-dark); }
+
+    .fields-title {
+      margin: 18px 0 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .checks { display: flex; gap: 8px; flex-wrap: wrap; }
+    .check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border: 1.5px solid var(--line);
+      border-radius: 999px;
+      font-size: 13px;
+      cursor: pointer;
+      user-select: none;
+      background: white;
+    }
+    .check input { accent-color: var(--green); margin: 0; }
+    .check:has(input:checked) { background: var(--green-soft); border-color: var(--green); color: var(--green-dark); }
+
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; align-items: center; }
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 13px 24px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform .1s, box-shadow .2s, opacity .2s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .btn-primary { background: var(--green); color: white; box-shadow: 0 6px 16px rgba(31,157,77,.3); }
+    .btn-primary:hover:not(:disabled) { background: var(--green-dark); }
+    .btn-excel { background: #d91717; color: white; box-shadow: 0 6px 16px rgba(217,23,23,.25); }
+    .btn-excel:hover:not(:disabled) { background: #980e0e; }
+    #status { font-size: 13px; color: var(--muted); }
+
+    /* ---------- Ethiopian date selects ---------- */
+    .eth-date { display: grid; grid-template-columns: 0.8fr 1.5fr 1fr; gap: 6px; }
+    .eth-date select { padding: 11px 8px; }
+
+    /* ---------- Image zoom ---------- */
+    #lightbox {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.85);
+      z-index: 9999;
+      align-items: center; justify-content: center;
+      padding: 20px;
+      cursor: zoom-out;
+    }
+    #lightbox img { max-width: 100%; max-height: 100%; border-radius: 12px; }
+
+    /* ---------- KPI tiles ---------- */
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    .kpi {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      border-top: 4px solid var(--green);
+    }
+    .kpi.blue { border-top-color: var(--blue); }
+    .kpi.orange { border-top-color: var(--orange); }
+    .kpi.dark { border-top-color: var(--ink); }
+    .kpi .k-label { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+    .kpi .k-value { font-size: 28px; font-weight: 700; margin-top: 4px; }
+    .kpi .k-sub { font-size: 12px; color: var(--muted); }
+
+    /* ---------- Section titles ---------- */
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 28px 0 14px;
+      font-size: 19px;
+      font-weight: 700;
+    }
+    .section-title small { font-size: 13px; font-weight: 500; color: var(--muted); }
+
+    /* ---------- Product cards ---------- */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 18px;
+    }
+    .pcard {
+      background: var(--card);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .pcard:hover { transform: translateY(-4px); box-shadow: 0 12px 30px rgba(20,40,70,.14); }
+    .pcard .img-wrap { position: relative; height: 340px; background: #eef1f5; }
+    .pcard img { width: 100%; height: 100%; object-fit: cover; display: block; cursor: zoom-in; }
+    .pcard .code-tag {
+      position: absolute; top: 10px; left: 10px;
+      background: rgba(0,0,0,.65); color: white;
+      font-size: 12px; padding: 3px 10px; border-radius: 999px;
+    }
+    .pcard .body { padding: 14px 16px 16px; }
+    .pcard h3 { margin: 0 0 12px; font-size: 16px; line-height: 1.3; }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat { border-radius: 12px; padding: 10px 12px; }
+    .stat .s-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+    .stat .s-value { font-size: 22px; font-weight: 700; }
+    .stat.sold { background: var(--orange-soft); color: #8a5a00; }
+    .stat.entered { background: var(--blue-soft); color: #173f9c; }
+    .revenue-line {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+    .revenue-line b { color: var(--ink); }
+
+    /* ---------- Sellers ---------- */
+    .sellers { background: var(--card); border-radius: 18px; padding: 8px 22px; box-shadow: var(--shadow); }
+    .seller-row {
+      display: grid;
+      grid-template-columns: 44px 1fr auto;
+      gap: 14px;
+      align-items: center;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .seller-row:last-child { border-bottom: none; }
+    .avatar {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--green), #38c172);
+      color: white; display: grid; place-items: center;
+      font-weight: 700; font-size: 17px;
+    }
+    .seller-name { font-weight: 600; }
+    .seller-meta { font-size: 12px; color: var(--muted); }
+    .bar { height: 8px; background: var(--line); border-radius: 99px; margin-top: 6px; overflow: hidden; }
+    .bar > span { display: block; height: 100%; background: linear-gradient(90deg, var(--green), #38c172); border-radius: 99px; }
+    .seller-rev { font-weight: 700; text-align: right; }
+    .seller-rev small { display: block; font-weight: 500; color: var(--muted); font-size: 12px; }
+
+    /* ---------- Tables ---------- */
+    .table-wrap {
+      background: var(--card);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      overflow-x: auto;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      background: var(--green);
+      color: white;
+      text-align: left;
+      padding: 12px 14px;
+      white-space: nowrap;
+      position: sticky; top: 0;
+    }
+    td { padding: 10px 14px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    tr:nth-child(even) td { background: #f8faf8; }
+    .note { font-size: 12px; color: var(--muted); padding: 10px 14px; }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 50px 20px;
+      background: var(--card);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    #results { display: none; }
+
+    @media (max-width: 600px) {
+      .hero h1 { font-size: 21px; }
+      .kpi .k-value { font-size: 24px; }
+      .seller-row { grid-template-columns: 38px 1fr; }
+      .seller-rev { grid-column: 2; text-align: left; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div></div>
+    <img src="../byd.png" alt="BYD Furniture Logo" class="logo" />
+    <div></div>
+  </header>
+
+  <div class="page">
+
+    <div class="hero">
+      <h1>📊 Generate Report</h1>
+      <p>Pick a period and a product group to see what was sold, what came in, and who sold it.</p>
+    </div>
+
+    <!-- ========== Filters ========== -->
+    <div class="panel">
+      <div class="filters">
+        <div class="field">
+          <label class="lbl">From date (Ethiopian)</label>
+          <div class="eth-date">
+            <select id="fromDay"></select>
+            <select id="fromMonth"></select>
+            <select id="fromYear"></select>
+          </div>
+        </div>
+        <div class="field">
+          <label class="lbl">To date (Ethiopian)</label>
+          <div class="eth-date">
+            <select id="toDay"></select>
+            <select id="toMonth"></select>
+            <select id="toYear"></select>
+          </div>
+        </div>
+        <div class="field">
+          <label class="lbl" for="reportMode">Movement</label>
+          <select id="reportMode">
+            <option value="both">Both: sold and entered</option>
+            <option value="sold">Out: sold only</option>
+            <option value="entered">In: entered only</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="lbl" for="productGroup">Product group</label>
+          <select id="productGroup">
+            <option value="all">All groups</option>
+            <option value="00">Sofa</option>
+            <option value="02">Dining Tables</option>
+            <option value="03">Chairs</option>
+            <option value="04">Center Tables</option>
+            <option value="05">Beds</option>
+            <option value="06">Gari</option>
+            <option value="07">Coffee Tables</option>
+            <option value="08">Photo Frames</option>
+            <option value="09">Mentafs</option>
+            <option value="10">Mabrat</option>
+            <option value="20">Consoles</option>
+            <option value="30">TV Stands</option>
+            <option value="40">Ababa Maskemecha</option>
+            <option value="50">Ferash</option>
+            <option value="60">Fur</option>
+            <option value="70">Desks</option>
+            <option value="80">Bed Side</option>
+            <option value="90">Comforts</option>
+          </select>
+        </div>
+        <div class="field" id="productPickField" style="display:none;">
+          <label class="lbl" for="productPick">Product</label>
+          <select id="productPick">
+            <option value="all">All products in this group</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="chips">
+        <button class="chip" data-range="today">ዛሬ</button>
+        <button class="chip" data-range="7">ያለፉት 7 ቀናት</button>
+        <button class="chip" data-range="30">ያለፉት 30 ቀናት</button>
+        <button class="chip" data-range="month">ወር ጊዜ</button>
+        <button class="chip" data-range="all">ሁሉም ጊዜ</button>
+      </div>
+
+      <div class="fields-title">Fields to include in the tables and the Excel file</div>
+      <div class="checks" id="fieldChecks">
+        <label class="check"><input type="checkbox" class="fieldCheckbox" value="Date" checked> ቀን</label>
+        <label class="check"><input type="checkbox" class="fieldCheckbox" value="Product" checked> Product</label>
+        <label class="check"><input type="checkbox" class="fieldCheckbox" value="Code" checked> ኮድ</label>
+        <label class="check"><input type="checkbox" class="fieldCheckbox" value="Customer" checked> Customer</label>
+        <label class="check"><input type="checkbox" class="fieldCheckbox" value="Seller" checked> ሻጭ</label>
+        <label class="check"><input type="checkbox" class="fieldCheckbox" value="Choice" checked> የወጣበት</label>
+        <label class="check"><input type="checkbox" class="fieldCheckbox" value="Price" checked> ዋጋ</label>
+        <label class="check"><input type="checkbox" class="fieldCheckbox" value="Qty" checked> ፍሬ</label>
+        <label class="check"><input type="checkbox" class="fieldCheckbox" value="Total" checked> ጠቅላላ</label>
+        <label class="check"><input type="checkbox" class="fieldCheckbox" value="From" checked> From</label>
+        <label class="check"><input type="checkbox" class="fieldCheckbox" value="To" checked> To</label>
+        <label class="check"><input type="checkbox" class="fieldCheckbox" value="Before" checked> Stock before</label>
+        <label class="check"><input type="checkbox" class="fieldCheckbox" value="After" checked> Stock after</label>
+      </div>
+
+      <div class="actions">
+        <button id="generateBtn" class="btn btn-primary" disabled>📊 Generate report</button>
+        <button id="downloadBtn" class="btn btn-excel" disabled>⬇️ Download Excel</button>
+        <span id="status">⏳ Loading data...</span>
+      </div>
+    </div>
+
+    <!-- ========== Results ========== -->
+    <div id="results">
+      <div class="kpis" id="kpis"></div>
+
+      <div id="productsSection">
+        <div class="section-title">🛋️ Products <small id="productsCount"></small></div>
+        <div class="product-grid" id="productGrid"></div>
+      </div>
+
+      <div id="sellersSection">
+        <div class="section-title">🧑‍💼 Sales people <small id="sellersCount"></small></div>
+        <div class="sellers" id="sellersList"></div>
+      </div>
+
+      <div id="salesDetailSection">
+        <div class="section-title">💳 Sales detail <small id="salesDetailCount"></small></div>
+        <div class="table-wrap" id="salesTable"></div>
+      </div>
+
+      <div id="stockDetailSection">
+        <div class="section-title">📥 Stock entered detail <small id="stockDetailCount"></small></div>
+        <div class="table-wrap" id="stockTable"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <div id="lightbox"><img id="lbImg" alt="Product" /></div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+  <script>
+
+        const firebaseConfig = {
+      apiKey: "AIzaSyBSncXH9TG_q9VyJcn377j7YKESFC-KChI",
+      authDomain: "byd-furniture-36585.firebaseapp.com",
+      databaseURL: "https://byd-furniture-36585-default-rtdb.firebaseio.com",
+      projectId: "byd-furniture-36585",
+      storageBucket: "byd-furniture-36585.appspot.com",
+      messagingSenderId: "133527815399",
+      appId: "1:133527815399:web:8ef671206d0478824ece42"
+    };
+
+
+    // ---------- Firebase ----------
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    const auth = firebase.auth();
+
+    const IMG_BASE = "https://byfu-production-fe07.up.railway.app/telegram-image/";
+    const PLACEHOLDER = "../products/placeholder.jpg";
+    const PREVIEW_LIMIT = 200; // rows shown on screen per detail table (Excel gets all)
+
+    let purchasesRaw = [];
+    let transfersRaw = [];
+    let productMap = {};
+    let codeToProduct = {};
+    let report = null; // last generated report
+
+    const $ = id => document.getElementById(id);
+
+    // ---------- Helpers ----------
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, c => (
+      { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+    ));
+    const fmt = n => Number(n || 0).toLocaleString("en-US");
+    const pad = n => String(n).padStart(2, "0");
+
+    function imageUrl(img) {
+      if (!img) return PLACEHOLDER;
+      if (img.startsWith("AgA")) return IMG_BASE + img;
+      if (img.startsWith("http")) return img;
+      return PLACEHOLDER;
+    }
+
+    // ---------- Ethiopian calendar ----------
+    const ETH_MONTHS = ["መስከረም","ጥቅምት","ኅዳር","ታኅሣሥ","ጥር","የካቲት","መጋቢት","ሚያዝያ","ግንቦት","ሰኔ","ሐምሌ","ነሐሴ","ጳጉሜን"];
+
+    // How are the dates saved on purchases?
+    //   "auto"      : a year 6+ years behind today's Gregorian year is read as Ethiopian (e.g. 2018)
+    //   "ethiopian" : always Ethiopian
+    //   "gregorian" : always Gregorian
+    const PURCHASE_DATE_CALENDAR = "auto";
+
+    const ethIsLeap = y => y % 4 === 3; // Pagume has 6 days in these years
+
+    function gregToJdn(y, m, d) { return Math.round(Date.UTC(y, m - 1, d) / 86400000) + 2440588; }
+    function ethToJdn(y, m, d) { return 1723856 + 365 * y + Math.floor(y / 4) + 30 * m + d - 31; }
+    function jdnToEth(jdn) {
+      const r = (jdn - 1723856) % 1461;
+      const n = (r % 365) + 365 * Math.floor(r / 1460);
+      return {
+        y: 4 * Math.floor((jdn - 1723856) / 1461) + Math.floor(r / 365) - Math.floor(r / 1460),
+        m: Math.floor(n / 30) + 1,
+        d: (n % 30) + 1
+      };
+    }
+
+    // JS Date (Gregorian) -> {y, m, d} Ethiopian
+    function gregToEth(date) {
+      return jdnToEth(gregToJdn(date.getFullYear(), date.getMonth() + 1, date.getDate()));
+    }
+    // Ethiopian y/m/d -> JS Date (local midnight)
+    function ethToGregDate(y, m, d) {
+      if (m === 13) d = Math.min(d, ethIsLeap(y) ? 6 : 5);
+      const u = new Date((ethToJdn(y, m, d) - 2440588) * 86400000);
+      return new Date(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate());
+    }
+
+    function fmtEth(date) {
+      const e = gregToEth(date);
+      return `${e.d} ${ETH_MONTHS[e.m - 1]} ${e.y}`;
+    }
+    function fmtEthTime(date) {
+      return `${fmtEth(date)} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    }
+    function fileEth(date) {
+      const e = gregToEth(date);
+      return `${e.y}-${pad(e.m)}-${pad(e.d)}`;
+    }
+
+    // Stored purchase date (string) -> JS Date, or null if unreadable
+    function parsePurchaseDate(str) {
+      if (!str) return null;
+      const s = String(str).trim();
+      let y, m, d, mt;
+      if ((mt = s.match(/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})/))) { y = +mt[1]; m = +mt[2]; d = +mt[3]; }
+      else if ((mt = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/))) { d = +mt[1]; m = +mt[2]; y = +mt[3]; }
+      else { const t = new Date(s); return isNaN(t) ? null : t; }
+
+      const isEth = PURCHASE_DATE_CALENDAR === "ethiopian" ||
+        (PURCHASE_DATE_CALENDAR === "auto" && y <= new Date().getFullYear() - 6);
+      return isEth ? ethToGregDate(y, m, d) : new Date(y, m - 1, d);
+    }
+
+    // ---------- Ethiopian date pickers (day / month / year selects) ----------
+    function initEthSelect(prefix) {
+      $(prefix + "Day").innerHTML = `<option value="">Day</option>` +
+        Array.from({ length: 30 }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join("");
+      $(prefix + "Month").innerHTML = `<option value="">Month</option>` +
+        ETH_MONTHS.map((n, i) => `<option value="${i + 1}">${n}</option>`).join("");
+      const cy = gregToEth(new Date()).y;
+      let years = `<option value="">Year</option>`;
+      for (let y = cy + 1; y >= cy - 10; y--) years += `<option value="${y}">${y}</option>`;
+      $(prefix + "Year").innerHTML = years;
+    }
+
+    // -> JS Date (local midnight) or null when any part is empty
+    function getEthDate(prefix) {
+      const d = +$(prefix + "Day").value, m = +$(prefix + "Month").value, y = +$(prefix + "Year").value;
+      return (d && m && y) ? ethToGregDate(y, m, d) : null;
+    }
+
+    function setEthDate(prefix, date) {
+      const e = date ? gregToEth(date) : { d: "", m: "", y: "" };
+      $(prefix + "Day").value = e.d;
+      $(prefix + "Month").value = e.m;
+      $(prefix + "Year").value = e.y;
+    }
+
+    // ---------- Image zoom ----------
+    function openLightbox(src) {
+      $("lbImg").src = src;
+      $("lightbox").style.display = "flex";
+    }
+    $("lightbox").addEventListener("click", () => { $("lightbox").style.display = "none"; });
+
+    // ---------- Auth + load ----------
+    auth.onAuthStateChanged(user => {
+      if (!user) {
+        window.location.href = "../loginpage.html";
+      } else {
+        loadData();
+      }
+    });
+
+    async function loadData() {
+      try {
+        const [pSnap, purSnap, trSnap] = await Promise.all([
+          db.ref("products").once("value"),
+          db.ref("purchases").once("value"),
+          db.ref("stock_transfers").once("value")
+        ]);
+        productMap = pSnap.val() || {};
+        purchasesRaw = Object.entries(purSnap.val() || {}).map(([key, p]) => ({ ...p, key }));
+        transfersRaw = Object.entries(trSnap.val() || {}).map(([key, t]) => ({ ...t, key }));
+
+        codeToProduct = {};
+        Object.entries(productMap).forEach(([id, p]) => {
+          if (p.code) codeToProduct[String(p.code)] = { id, ...p };
+        });
+
+        $("status").textContent = `✅ Loaded ${purchasesRaw.length} purchases, ${transfersRaw.length} stock records`;
+        populateProductPick();
+        $("generateBtn").disabled = false;
+      } catch (err) {
+        console.error(err);
+        $("status").textContent = "⚠️ Failed to load data. Refresh the page.";
+      }
+    }
+
+    // ---------- Product dropdown (depends on the chosen group) ----------
+    function populateProductPick() {
+      const group = $("productGroup").value;
+      const pick = $("productPick");
+      const field = $("productPickField");
+
+      pick.innerHTML = `<option value="all">ሁሉም እቃ</option>`;
+
+      if (group === "all") {
+        field.style.display = "none";
+        return;
+      }
+
+      const items = Object.values(productMap)
+        .filter(p => p.code && String(p.code).startsWith(group))
+        .sort((a, b) => String(a.code).localeCompare(String(b.code), undefined, { numeric: true }));
+
+      items.forEach(p => {
+        const opt = document.createElement("option");
+        opt.value = String(p.code);
+        opt.textContent = `${p.code} · ${p.name || "Unnamed"}`;
+        pick.appendChild(opt);
+      });
+
+      field.style.display = "";
+    }
+    $("productGroup").addEventListener("change", populateProductPick);
+
+    // ---------- Date presets ----------
+    initEthSelect("from");
+    initEthSelect("to");
+
+    function setRange(kind) {
+      const today = new Date();
+      let from = null, to = today;
+      if (kind === "today") {
+        from = today;
+      } else if (kind === "7" || kind === "30") {
+        from = new Date(today.getFullYear(), today.getMonth(), today.getDate() - (Number(kind) - 1));
+      } else if (kind === "month") {
+        const e = gregToEth(today);
+        from = ethToGregDate(e.y, e.m, 1); // first day of the current Ethiopian month
+      } else if (kind === "all") {
+        from = null; to = null;
+      }
+      setEthDate("from", from);
+      setEthDate("to", to);
+    }
+    document.querySelectorAll(".chip").forEach(c =>
+      c.addEventListener("click", () => setRange(c.dataset.range))
+    );
+    setRange("30"); // default: last 30 days
+
+    // ---------- Build the report ----------
+    function buildReport() {
+      const fromD = getEthDate("from");
+      const toD = getEthDate("to");
+      const from = fromD ? fromD.getTime() : -Infinity;
+      const to = toD ? toD.getTime() + 86400000 - 1 : Infinity;
+      const group = $("productGroup").value;
+      const mode = $("reportMode").value;
+      const pick = $("productPick").value; // "all" or one product code
+      const groupLabel = pick === "all"
+        ? $("productGroup").selectedOptions[0].textContent
+        : $("productPick").selectedOptions[0].textContent;
+
+      const inGroup = code =>
+        (group === "all" || String(code || "").startsWith(group)) &&
+        (pick === "all" || String(code || "") === pick);
+
+      const productsAgg = {};   // key: code or name
+      const sellersAgg = {};
+      const salesLines = [];
+      const stockLines = [];
+
+      function productEntry(code, name, id) {
+        const key = code || name || "unknown";
+        if (!productsAgg[key]) {
+          const info = (id && productMap[id]) || codeToProduct[String(code)] || {};
+          productsAgg[key] = {
+            code: code || info.code || "",
+            name: name || info.name || "Unnamed",
+            image: imageUrl(info.image),
+            sold: 0, revenue: 0, entered: 0, saleCount: 0
+          };
+        }
+        return productsAgg[key];
+      }
+
+      // ----- Sales (out) -----
+      if (mode !== "entered") {
+        purchasesRaw.forEach(p => {
+          const pd = parsePurchaseDate(p.date);
+          const t = pd ? pd.getTime() : 0;
+          if (!t || t < from || t > to) return;
+
+          (p.products || []).forEach(prod => {
+            const code = prod.code || productMap[prod.id]?.code || "";
+            if (!inGroup(code)) return;
+
+            const price = Number(prod.price) || 0;
+            const qty = Number(prod.qty) || 0;
+            const total = price * qty;
+            const seller = (p.nameofseller || "Unknown").toString().trim() || "Unknown";
+
+            salesLines.push({
+              t, Date: pd ? fmtEth(pd) : (p.date || ""), Product: prod.name || "", Code: code,
+              Customer: p.customerName || "", Seller: seller, Choice: prod.choice || "",
+              Price: price, Qty: qty, Total: total
+            });
+
+            const pe = productEntry(code, prod.name, prod.id);
+            pe.sold += qty; pe.revenue += total; pe.saleCount += 1;
+
+            if (!sellersAgg[seller]) sellersAgg[seller] = { name: seller, units: 0, revenue: 0, purchases: new Set() };
+            sellersAgg[seller].units += qty;
+            sellersAgg[seller].revenue += total;
+            sellersAgg[seller].purchases.add(p.key);
+          });
+        });
+      }
+
+      // ----- Stock entered (in) -----
+      if (mode !== "sold") {
+        transfersRaw.forEach(tr => {
+          // Entered = anything that came from the outsider, whatever its "type" says
+            if (String(tr.from || "").trim().toLowerCase() !== "outsider") return;
+          const t = new Date(tr.timestamp || tr.date_added || 0).getTime();
+          if (!t || t < from || t > to) return;
+
+          const code = tr.product_code || tr.code || "";
+          if (!inGroup(code)) return;
+
+          const qty = Number(tr.amount) || 0;
+          stockLines.push({
+            t, Date: fmtEthTime(new Date(t)), Product: tr.product_name || "", Code: code,
+            Qty: qty, From: tr.from || "", To: tr.to || "",
+            Before: Number(tr.before_amount ?? tr.before_to) || 0, After: Number(tr.after_amount ?? tr.after_to) || 0
+          });
+
+          productEntry(code, tr.product_name, null).entered += qty;
+        });
+      }
+
+      salesLines.sort((a, b) => b.t - a.t);
+      stockLines.sort((a, b) => b.t - a.t);
+
+      const products = Object.values(productsAgg)
+        .sort((a, b) => (b.sold - a.sold) || (b.entered - a.entered));
+      const sellers = Object.values(sellersAgg)
+        .map(s => ({ ...s, purchases: s.purchases.size }))
+        .sort((a, b) => b.revenue - a.revenue);
+
+      const totals = {
+        sold: products.reduce((s, p) => s + p.sold, 0),
+        revenue: products.reduce((s, p) => s + p.revenue, 0),
+        entered: products.reduce((s, p) => s + p.entered, 0),
+        productCount: products.length,
+        sellerCount: sellers.length
+      };
+
+      return {
+        mode, groupLabel, products, sellers, salesLines, stockLines, totals,
+        fromLabel: fromD ? fmtEth(fromD) : "start",
+        toLabel: toD ? fmtEth(toD) : "today",
+        fromFile: fromD ? fileEth(fromD) : "start",
+        toFile: toD ? fileEth(toD) : "today"
+      };
+    }
+
+    // ---------- Rendering ----------
+    function selectedFields() {
+      return [...document.querySelectorAll(".fieldCheckbox:checked")].map(cb => cb.value);
+    }
+
+    const SALES_COLS = ["Date", "Product", "Code", "Customer", "Seller", "Choice", "Price", "Qty", "Total"];
+    const STOCK_COLS = ["Date", "Product", "Code", "Qty", "From", "To", "Before", "After"];
+    const NUMERIC = new Set(["Price", "Qty", "Total", "Before", "After"]);
+    const COL_LABEL = { Before: "Stock before", After: "Stock after" };
+
+    function tableHTML(lines, cols) {
+      if (!cols.length) return `<div class="note">No fields selected for this table.</div>`;
+      const head = cols.map(c => `<th>${COL_LABEL[c] || c}</th>`).join("");
+      const rows = lines.slice(0, PREVIEW_LIMIT).map(l =>
+        `<tr>${cols.map(c => `<td>${NUMERIC.has(c) ? fmt(l[c]) : esc(l[c])}</td>`).join("")}</tr>`
+      ).join("");
+      const more = lines.length > PREVIEW_LIMIT
+        ? `<div class="note">Showing the first ${PREVIEW_LIMIT} of ${lines.length} rows. The Excel file has all of them.</div>` : "";
+      return `<table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table>${more}`;
+    }
+
+    function renderReport(r) {
+      const showSold = r.mode !== "entered";
+      const showEntered = r.mode !== "sold";
+      const fields = selectedFields();
+
+      // KPI tiles
+      const kpis = [];
+      if (showSold) {
+        kpis.push(`<div class="kpi orange"><div class="k-label">የተሽጠ</div><div class="k-value">${fmt(r.totals.sold)}</div><div class="k-sub">${r.salesLines.length} sale lines</div></div>`);
+        kpis.push(`<div class="kpi"><div class="k-label">ገቢ</div><div class="k-value">${fmt(r.totals.revenue)}</div><div class="k-sub">birr</div></div>`);
+      }
+      if (showEntered) {
+        kpis.push(`<div class="kpi blue"><div class="k-label">ግዢ (የገዛሁት)</div><div class="k-value">${fmt(r.totals.entered)}</div><div class="k-sub">${r.stockLines.length} stock records</div></div>`);
+      }
+      kpis.push(`<div class="kpi dark"><div class="k-label">እንቅስቃሴ</div><div class="k-value">${fmt(r.totals.productCount)}</div><div class="k-sub">${esc(r.groupLabel)} · ${esc(r.fromLabel)} → ${esc(r.toLabel)}</div></div>`);
+      if (showSold) {
+        kpis.push(`<div class="kpi dark"><div class="k-label">Sales people</div><div class="k-value">${fmt(r.totals.sellerCount)}</div><div class="k-sub">with sales in this period</div></div>`);
+      }
+      $("kpis").innerHTML = kpis.join("");
+
+      // Product cards
+      $("productsCount").textContent = `${r.products.length} product(s)`;
+      $("productGrid").innerHTML = r.products.length ? r.products.map(p => `
+        <div class="pcard">
+          <div class="img-wrap">
+            <img src="${esc(p.image)}" alt="${esc(p.name)}" onclick="openLightbox(this.src)" onerror="this.onerror=null;this.src='${PLACEHOLDER}'" />
+            ${p.code ? `<span class="code-tag">${esc(p.code)}</span>` : ""}
+          </div>
+          <div class="body">
+            <h3>${esc(p.name)}</h3>
+            <div class="stats" style="grid-template-columns:${showSold && showEntered ? "1fr 1fr" : "1fr"}">
+              ${showSold ? `<div class="stat sold"><div class="s-label">ሽያጭ</div><div class="s-value">${fmt(p.sold)}</div></div>` : ""}
+              ${showEntered ? `<div class="stat entered"><div class="s-label">ግዢ (የገዛሁት)</div><div class="s-value">${fmt(p.entered)}</div></div>` : ""}
+            </div>
+            ${showSold ? `<div class="revenue-line"><span>Revenue</span><b>${fmt(p.revenue)} birr</b></div>` : ""}
+          </div>
+        </div>`).join("")
+        : `<div class="empty" style="grid-column:1/-1">No product movement in this period.</div>`;
+
+      // Sellers
+      $("sellersSection").style.display = showSold ? "" : "none";
+      if (showSold) {
+        $("sellersCount").textContent = `${r.sellers.length} seller(s)`;
+        const max = Math.max(1, ...r.sellers.map(s => s.revenue));
+        $("sellersList").innerHTML = r.sellers.length ? r.sellers.map(s => `
+          <div class="seller-row">
+            <div class="avatar">${esc(s.name.charAt(0).toUpperCase())}</div>
+            <div>
+              <div class="seller-name">${esc(s.name)}</div>
+              <div class="seller-meta">${s.purchases} sale(s) · ${fmt(s.units)} unit(s)</div>
+              <div class="bar"><span style="width:${Math.round(s.revenue / max * 100)}%"></span></div>
+            </div>
+            <div class="seller-rev">${fmt(s.revenue)}<small>birr</small></div>
+          </div>`).join("")
+          : `<div class="empty" style="box-shadow:none">No sales in this period.</div>`;
+      }
+
+      // Detail tables (only the columns picked in the checkboxes)
+      $("salesDetailSection").style.display = showSold ? "" : "none";
+      if (showSold) {
+        $("salesDetailCount").textContent = `${r.salesLines.length} row(s)`;
+        $("salesTable").innerHTML = r.salesLines.length
+          ? tableHTML(r.salesLines, SALES_COLS.filter(c => fields.includes(c)))
+          : `<div class="empty" style="box-shadow:none">No sales rows.</div>`;
+      }
+
+      $("stockDetailSection").style.display = showEntered ? "" : "none";
+      if (showEntered) {
+        $("stockDetailCount").textContent = `${r.stockLines.length} row(s)`;
+        $("stockTable").innerHTML = r.stockLines.length
+          ? tableHTML(r.stockLines, STOCK_COLS.filter(c => fields.includes(c)))
+          : `<div class="empty" style="box-shadow:none">No stock entries.</div>`;
+      }
+
+      $("results").style.display = "block";
+    }
+
+    $("generateBtn").addEventListener("click", () => {
+      report = buildReport();
+      renderReport(report);
+      $("downloadBtn").disabled = false;
+      $("results").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    // Re-render the tables if the person changes the field checkboxes after generating
+    document.querySelectorAll(".fieldCheckbox").forEach(cb =>
+      cb.addEventListener("change", () => { if (report) renderReport(report); })
+    );
+
+    // ---------- Excel export ----------
+    const GREEN = "FF1F9D4D";
+    const BORDER = { style: "thin", color: { argb: "FFE0E0E0" } };
+
+    function addStyledSheet(wb, name, headers, rows, numericHeaders = []) {
+      const sheet = wb.addWorksheet(name, { views: [{ state: "frozen", ySplit: 1 }] });
+      sheet.columns = headers.map(h => ({ header: h, key: h, width: Math.max(h.length + 4, 14) }));
+      rows.forEach(r => sheet.addRow(r));
+
+      const head = sheet.getRow(1);
+      head.height = 22;
+      head.eachCell(c => {
+        c.font = { bold: true, color: { argb: "FFFFFFFF" }, size: 12 };
+        c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: GREEN } };
+        c.alignment = { vertical: "middle", horizontal: "center" };
+      });
+
+      sheet.eachRow((row, n) => {
+        if (n === 1) return;
+        row.eachCell(c => {
+          c.border = { top: BORDER, left: BORDER, bottom: BORDER, right: BORDER };
+          c.alignment = { vertical: "middle" };
+        });
+        if (n % 2 === 0) row.eachCell(c => {
+          c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF4F6F4" } };
+        });
+      });
+
+      numericHeaders.forEach(h => {
+        const idx = headers.indexOf(h);
+        if (idx >= 0) sheet.getColumn(idx + 1).numFmt = "#,##0";
+      });
+
+      sheet.columns.forEach(col => {
+        let max = col.header ? col.header.toString().length : 10;
+        col.eachCell({ includeEmpty: true }, c => {
+          const len = c.value != null ? c.value.toString().length : 0;
+          if (len > max) max = len;
+        });
+        col.width = Math.min(Math.max(max + 2, 12), 40);
+      });
+
+      if (rows.length) {
+        sheet.autoFilter = { from: "A1", to: `${sheet.getColumn(headers.length).letter}1` };
+      }
+      return sheet;
+    }
+
+    async function downloadExcel() {
+      if (!report) return;
+      const r = report;
+      const showSold = r.mode !== "entered";
+      const showEntered = r.mode !== "sold";
+      const fields = selectedFields();
+
+      const wb = new ExcelJS.Workbook();
+      wb.creator = "BYD Furniture";
+      wb.created = new Date();
+
+      // Summary sheet (key / value)
+      const summary = [
+        { Item: "Period", Value: `${r.fromLabel} → ${r.toLabel}` },
+        { Item: "Product group", Value: r.groupLabel },
+        ...(showSold ? [
+          { Item: "የተሸጠ", Value: r.totals.sold },
+          { Item: "Revenue (birr)", Value: r.totals.revenue }
+        ] : []),
+        ...(showEntered ? [{ Item: "ግዢ (የገዛሁት)", Value: r.totals.entered }] : []),
+        { Item: "Products moved", Value: r.totals.productCount },
+        ...(showSold ? [{ Item: "Sales people", Value: r.totals.sellerCount }] : [])
+      ];
+      addStyledSheet(wb, "Summary", ["Item", "Value"], summary);
+
+      // Per-product totals
+      const prodHeaders = ["Code", "Product", ...(showSold ? ["Sold", "Revenue"] : []), ...(showEntered ? ["Entered"] : [])];
+      const prodRows = r.products.map(p => ({
+        Code: p.code, Product: p.name, Sold: p.sold, Revenue: p.revenue, Entered: p.entered
+      }));
+      addStyledSheet(wb, "Products", prodHeaders, prodRows, ["Sold", "Revenue", "Entered"]);
+
+      // Sales people
+      if (showSold) {
+        addStyledSheet(wb, "Sales people", ["Seller", "Sales", "Units", "Revenue"],
+          r.sellers.map(s => ({ Seller: s.name, Sales: s.purchases, Units: s.units, Revenue: s.revenue })),
+          ["Sales", "Units", "Revenue"]);
+      }
+
+      // Detail sheets follow the selected fields
+      if (showSold) {
+        const cols = SALES_COLS.filter(c => fields.includes(c));
+        if (cols.length) addStyledSheet(wb, "Sales detail", cols.map(c => COL_LABEL[c] || c),
+          r.salesLines.map(l => Object.fromEntries(cols.map(c => [COL_LABEL[c] || c, l[c]]))),
+          cols.filter(c => NUMERIC.has(c)).map(c => COL_LABEL[c] || c));
+      }
+      if (showEntered) {
+        const cols = STOCK_COLS.filter(c => fields.includes(c));
+        if (cols.length) addStyledSheet(wb, "Stock entered", cols.map(c => COL_LABEL[c] || c),
+          r.stockLines.map(l => Object.fromEntries(cols.map(c => [COL_LABEL[c] || c, l[c]]))),
+          cols.filter(c => NUMERIC.has(c)).map(c => COL_LABEL[c] || c));
+      }
+
+      const buffer = await wb.xlsx.writeBuffer();
+      const blob = new Blob([buffer], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      });
+      const groupPart = $("productGroup").value === "all"
+        ? "all"
+        : r.groupLabel.replace(/[\\/:*?"<>|·\s]+/g, "_");
+      saveAs(blob, `report_${groupPart}_${r.fromFile}_to_${r.toFile}.xlsx`);
+    }
+
+    $("downloadBtn").addEventListener("click", downloadExcel);
+  </script>
+
+</body>
+</html>

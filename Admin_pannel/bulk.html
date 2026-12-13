@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bulk Product Transfer</title>
+
+  <link rel="stylesheet" href="bulk-transfer.css">
+    <style>
+        * {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f5f6f8;
+  color: #202124;
+}
+
+.page-container {
+  width: min(1200px, 94%);
+  margin: 40px auto;
+}
+
+.page-header {
+  margin-bottom: 30px;
+}
+
+.eyebrow {
+  color: #777;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+}
+
+.page-header h1 {
+  font-size: 32px;
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  color: #777;
+  font-size: 14px;
+}
+
+.toolbar {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+#searchInput {
+  flex: 1;
+  min-width: 230px;
+  padding: 14px 16px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  font-size: 14px;
+  outline: none;
+}
+
+#searchInput:focus,
+.product-fields select:focus,
+.product-fields input:focus {
+  border-color: #222;
+}
+
+.toolbar-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+button {
+  cursor: pointer;
+  font-weight: 600;
+  border: none;
+  border-radius: 9px;
+  transition: 0.2s;
+}
+
+.secondary-btn {
+  padding: 12px 16px;
+  background: #fff;
+  border: 1px solid #ddd;
+  color: #333;
+}
+
+.secondary-btn:hover {
+  background: #eee;
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+  margin-bottom: 30px;
+}
+
+.summary-card {
+  background: #fff;
+  padding: 20px;
+  border-radius: 12px;
+  border: 1px solid #eee;
+}
+
+.summary-card span {
+  display: block;
+  font-size: 13px;
+  color: #777;
+  margin-bottom: 10px;
+}
+
+.summary-card strong {
+  font-size: 26px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 15px;
+}
+
+.section-heading h2 {
+  font-size: 20px;
+}
+
+.section-heading span {
+  font-size: 13px;
+  color: #777;
+}
+
+.products-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.product-card {
+  background: #fff;
+  border: 1px solid #e5e5e5;
+  border-radius: 12px;
+  padding: 18px;
+}
+
+.product-card.selected {
+  border: 1.5px solid #222;
+}
+
+.product-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.product-checkbox {
+  width: 19px;
+  height: 19px;
+  cursor: pointer;
+  accent-color: #222;
+  flex-shrink: 0;
+}
+
+.product-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.product-name {
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 5px;
+  overflow-wrap: anywhere;
+}
+
+.product-code {
+  color: #888;
+  font-size: 12px;
+}
+
+.stock-summary {
+  color: #555;
+  font-size: 12px;
+  text-align: right;
+}
+
+.stock-summary strong {
+  display: block;
+  color: #222;
+  font-size: 15px;
+  margin-top: 4px;
+}
+
+.product-fields {
+  display: none;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  border-top: 1px solid #eee;
+  margin-top: 18px;
+  padding-top: 18px;
+}
+
+.product-card.selected .product-fields {
+  display: grid;
+}
+
+.field-group label {
+  display: block;
+  color: #666;
+  font-size: 12px;
+  margin-bottom: 7px;
+}
+
+.product-fields select,
+.product-fields input {
+  width: 100%;
+  min-width: 0;
+  padding: 11px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 13px;
+  outline: none;
+}
+
+.available-stock {
+  font-size: 12px;
+  color: #777;
+  margin-top: 7px;
+}
+
+.stock-warning {
+  color: #c0392b;
+}
+
+.bottom-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  background: #fff;
+  border: 1px solid #eee;
+  padding: 22px;
+  border-radius: 12px;
+  margin-top: 25px;
+}
+
+.bottom-panel h2 {
+  font-size: 17px;
+  margin-bottom: 6px;
+}
+
+.bottom-panel p {
+  color: #777;
+  font-size: 13px;
+}
+
+.transfer-btn {
+  padding: 15px 22px;
+  background: #222;
+  color: #fff;
+}
+
+.transfer-btn:hover:not(:disabled) {
+  background: #444;
+}
+
+.transfer-btn:disabled {
+  background: #aaa;
+  cursor: not-allowed;
+}
+
+.message {
+  margin-top: 15px;
+  padding: 13px;
+  border-radius: 8px;
+  display: none;
+  font-size: 13px;
+}
+
+.message.success {
+  display: block;
+  background: #e7f6ec;
+  color: #176b35;
+}
+
+.message.error {
+  display: block;
+  background: #fdeaea;
+  color: #a52828;
+}
+
+.loading,
+.empty-state {
+  background: #fff;
+  padding: 30px;
+  text-align: center;
+  border-radius: 12px;
+  color: #888;
+}
+
+@media (max-width: 650px) {
+  .page-container {
+    margin: 25px auto;
+  }
+
+  .page-header h1 {
+    font-size: 26px;
+  }
+
+  .summary {
+    gap: 10px;
+  }
+
+  .summary-card {
+    padding: 15px;
+  }
+
+  .summary-card strong {
+    font-size: 22px;
+  }
+
+  .product-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .bottom-panel {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .transfer-btn {
+    width: 100%;
+  }
+
+  .stock-summary {
+    font-size: 11px;
+  }
+}
+    </style>
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+</head>
+<body>
+
+  <main class="page-container">
+
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">BYD FURNITURE / INVENTORY</p>
+        <h1>Bulk Transfer</h1>
+        <p class="subtitle">
+          Select products and transfer stock between locations.
+        </p>
+      </div>
+    </header>
+
+    <section class="toolbar">
+      <input
+        type="search"
+        id="searchInput"
+        placeholder="Search products by name or code..."
+      >
+
+      <div class="toolbar-actions">
+        <button type="button" id="selectAllBtn" class="secondary-btn">
+          Select All
+        </button>
+        <button type="button" id="clearBtn" class="secondary-btn">
+          Clear Selection
+        </button>
+      </div>
+    </section>
+
+    <section class="summary">
+      <div class="summary-card">
+        <span>Selected Products</span>
+        <strong id="selectedCount">0</strong>
+      </div>
+
+      <div class="summary-card">
+        <span>Total Transfer Quantity</span>
+        <strong id="totalQuantity">0</strong>
+      </div>
+    </section>
+
+    <section class="products-section">
+      <div class="section-heading">
+        <h2>Products</h2>
+        <span id="productCount">Loading products...</span>
+      </div>
+
+      <div id="productsContainer" class="products-list">
+        <div class="loading">Loading products...</div>
+      </div>
+    </section>
+
+    <section class="bottom-panel">
+      <div>
+        <h2>Ready to transfer?</h2>
+        <p>Check each product's source, destination and quantity.</p>
+      </div>
+
+      <button type="button" id="transferBtn" class="transfer-btn" disabled>
+        Transfer Selected Products
+      </button>
+    </section>
+
+    <div id="message" class="message" role="status"></div>
+
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+  <script>
+    // ========================================
+// FIREBASE CONFIGURATION
+// ========================================
+
+// Replace this with the Firebase configuration
+// from your existing BYD Furniture project.
+
+const firebaseConfig = {
+      apiKey: "AIzaSyBSncXH9TG_q9VyJcn377j7YKESFC-KChI",
+      authDomain: "byd-furniture-36585.firebaseapp.com",
+      databaseURL: "https://byd-furniture-36585-default-rtdb.firebaseio.com",
+      projectId: "byd-furniture-36585",
+      storageBucket: "byd-furniture-36585.appspot.com",
+      messagingSenderId: "133527815399",
+      appId: "1:133527815399:web:8ef671206d0478824ece42"
+};
+
+if (!firebase.apps.length) {
+  firebase.initializeApp(firebaseConfig);
+}
+
+const db = firebase.database();
+
+// ========================================
+// DATABASE LOCATIONS
+// ========================================
+
+// These names must match your Firebase product fields.
+
+const locations = {
+  store: "Store",
+  suq: "Suq",
+  phoenix_suq: "Phoenix",
+  store_72: "Store 72",
+  store_49: "Store 49",
+  bulubula: "Bulubula",
+  store_extra: "Store Extra"
+};
+
+const productsRef = db.ref("products");
+const transfersRef = db.ref("stock_transfers");
+
+let products = {};
+let productList = [];
+
+const productsContainer = document.getElementById("productsContainer");
+const searchInput = document.getElementById("searchInput");
+const selectedCount = document.getElementById("selectedCount");
+const totalQuantity = document.getElementById("totalQuantity");
+const productCount = document.getElementById("productCount");
+const transferBtn = document.getElementById("transferBtn");
+const messageBox = document.getElementById("message");
+
+// ========================================
+// HELPER FUNCTIONS
+// ========================================
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
+
+function getProductName(product) {
+  return product.name ||
+         product.productName ||
+         product.title ||
+         product.code ||
+         "Unnamed Product";
+}
+
+function getProductCode(product) {
+  return product.code || product.product_code || "N/A";
+}
+
+function getStock(product, location) {
+  return Number(product[`amount_${location}`]) || 0;
+}
+
+function showMessage(text, type) {
+  messageBox.textContent = text;
+  messageBox.className = `message ${type}`;
+}
+
+function hideMessage() {
+  messageBox.textContent = "";
+  messageBox.className = "message";
+}
+
+function locationOptions(selectedValue) {
+  return Object.entries(locations).map(([key, name]) => `
+    <option value="${key}" ${key === selectedValue ? "selected" : ""}>
+      ${name}
+    </option>
+  `).join("");
+}
+
+// ========================================
+// LOAD PRODUCTS FROM FIREBASE
+// ========================================
+
+productsRef.on("value", snapshot => {
+  products = snapshot.val() || {};
+
+  productList = Object.entries(products).map(([id, product]) => ({
+    id,
+    ...product
+  }));
+
+  productList.sort((a, b) =>
+    getProductName(a).localeCompare(getProductName(b))
+  );
+
+  renderProducts();
+}, error => {
+  productsContainer.innerHTML =
+    `<div class="empty-state">Could not load products: ${escapeHTML(error.message)}</div>`;
+});
+
+// ========================================
+// DISPLAY PRODUCTS
+// ========================================
+
+function renderProducts() {
+  const search = searchInput.value.toLowerCase().trim();
+
+  const filteredProducts = productList.filter(product => {
+    const name = getProductName(product).toLowerCase();
+    const code = getProductCode(product).toLowerCase();
+
+    return name.includes(search) || code.includes(search);
+  });
+
+  productCount.textContent =
+    `${filteredProducts.length} product${filteredProducts.length === 1 ? "" : "s"}`;
+
+  if (!filteredProducts.length) {
+    productsContainer.innerHTML =
+      `<div class="empty-state">No products found.</div>`;
+    updateSummary();
+    return;
+  }
+
+  productsContainer.innerHTML = filteredProducts.map(product => {
+    const totalStock = Object.keys(locations).reduce(
+      (sum, location) => sum + getStock(product, location),
+      0
+    );
+
+    return `
+      <article class="product-card" data-id="${escapeHTML(product.id)}">
+
+        <div class="product-top">
+
+          <input
+            type="checkbox"
+            class="product-checkbox"
+            aria-label="Select ${escapeHTML(getProductName(product))}"
+          >
+
+          <div class="product-info">
+            <div class="product-name">
+              ${escapeHTML(getProductName(product))}
+            </div>
+
+            <div class="product-code">
+              Code: ${escapeHTML(getProductCode(product))}
+            </div>
+          </div>
+
+          <div class="stock-summary">
+            Total Stock
+            <strong>${totalStock}</strong>
+          </div>
+
+        </div>
+
+        <div class="product-fields">
+
+          <div class="field-group">
+            <label>From Location</label>
+
+            <select class="from-location">
+              ${locationOptions("store")}
+            </select>
+
+            <div class="available-stock">
+              Available: <strong class="available-quantity">0</strong>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label>To Location</label>
+
+            <select class="to-location">
+              ${locationOptions("suq")}
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label>Transfer Quantity</label>
+
+            <input
+              type="number"
+              class="transfer-quantity"
+              min="1"
+              step="1"
+              value="1"
+            >
+          </div>
+
+        </div>
+
+      </article>
+    `;
+  }).join("");
+
+  updateAllCards();
+  updateSummary();
+}
+
+// ========================================
+// UPDATE STOCK INFORMATION ON EACH CARD
+// ========================================
+
+function updateCard(card) {
+  const id = card.dataset.id;
+  const product = products[id];
+
+  if (!product) return;
+
+  const from = card.querySelector(".from-location").value;
+  const available = getStock(product, from);
+
+  const availableElement =
+    card.querySelector(".available-quantity");
+
+  availableElement.textContent = available;
+
+  const quantityInput =
+    card.querySelector(".transfer-quantity");
+
+  quantityInput.max = available;
+
+  if (Number(quantityInput.value) > available) {
+    availableElement.classList.add("stock-warning");
+  } else {
+    availableElement.classList.remove("stock-warning");
+  }
+}
+
+function updateAllCards() {
+  document.querySelectorAll(".product-card").forEach(updateCard);
+}
+
+// ========================================
+// SELECT AND DESELECT PRODUCTS
+// ========================================
+
+productsContainer.addEventListener("change", event => {
+  const card = event.target.closest(".product-card");
+
+  if (!card) return;
+
+  if (event.target.classList.contains("product-checkbox")) {
+    card.classList.toggle("selected", event.target.checked);
+  }
+
+  if (
+    event.target.classList.contains("from-location") ||
+    event.target.classList.contains("to-location")
+  ) {
+    updateCard(card);
+  }
+
+  updateSummary();
+});
+
+productsContainer.addEventListener("input", event => {
+  if (!event.target.classList.contains("transfer-quantity")) return;
+
+  const card = event.target.closest(".product-card");
+
+  if (card) {
+    updateCard(card);
+    updateSummary();
+  }
+});
+
+// ========================================
+// SELECT ALL / CLEAR SELECTION
+// ========================================
+
+document.getElementById("selectAllBtn").addEventListener("click", () => {
+  document.querySelectorAll(".product-card").forEach(card => {
+    const checkbox = card.querySelector(".product-checkbox");
+
+    checkbox.checked = true;
+    card.classList.add("selected");
+  });
+
+  updateSummary();
+});
+
+document.getElementById("clearBtn").addEventListener("click", () => {
+  document.querySelectorAll(".product-card").forEach(card => {
+    const checkbox = card.querySelector(".product-checkbox");
+
+    checkbox.checked = false;
+    card.classList.remove("selected");
+  });
+
+  updateSummary();
+});
+
+// ========================================
+// SEARCH PRODUCTS
+// ========================================
+
+searchInput.addEventListener("input", renderProducts);
+
+// ========================================
+// UPDATE SUMMARY
+// ========================================
+
+function updateSummary() {
+  const selectedCards = [
+    ...document.querySelectorAll(".product-card.selected")
+  ];
+
+  let total = 0;
+
+  selectedCards.forEach(card => {
+    const quantity = Number(
+      card.querySelector(".transfer-quantity").value
+    );
+
+    if (Number.isInteger(quantity) && quantity > 0) {
+      total += quantity;
+    }
+  });
+
+  selectedCount.textContent = selectedCards.length;
+  totalQuantity.textContent = total;
+
+  transferBtn.disabled = selectedCards.length === 0;
+}
+
+// ========================================
+// VALIDATE SELECTED PRODUCTS
+// ========================================
+
+function getSelectedTransfers() {
+  const selectedCards = [
+    ...document.querySelectorAll(".product-card.selected")
+  ];
+
+  if (!selectedCards.length) {
+    throw new Error("Please select at least one product.");
+  }
+
+  return selectedCards.map(card => {
+    const id = card.dataset.id;
+    const product = products[id];
+
+    if (!product) {
+      throw new Error("A selected product could not be found.");
+    }
+
+    const from = card.querySelector(".from-location").value;
+    const to = card.querySelector(".to-location").value;
+
+    const quantity = Number(
+      card.querySelector(".transfer-quantity").value
+    );
+
+    if (from === to) {
+      throw new Error(
+        `${getProductName(product)}: From and To locations must be different.`
+      );
+    }
+
+    if (!Number.isInteger(quantity) || quantity < 1) {
+      throw new Error(
+        `${getProductName(product)}: Enter a valid whole-number quantity.`
+      );
+    }
+
+    const available = getStock(product, from);
+
+    if (quantity > available) {
+      throw new Error(
+        `${getProductName(product)}: Only ${available} pieces available at ${locations[from]}.`
+      );
+    }
+
+    return {
+      id,
+      name: getProductName(product),
+      code: getProductCode(product),
+      from,
+      to,
+      quantity
+    };
+  });
+}
+
+// ========================================
+// TRANSFER A SINGLE PRODUCT
+// ========================================
+
+async function transferProduct(item) {
+  const productRef = productsRef.child(item.id);
+
+  let insufficientStock = false;
+
+  const result = await productRef.transaction(current => {
+    if (!current) return;
+
+    const fromField = `amount_${item.from}`;
+    const toField = `amount_${item.to}`;
+
+    const currentStock = Number(current[fromField]) || 0;
+    const destinationStock = Number(current[toField]) || 0;
+
+    if (currentStock < item.quantity) {
+      insufficientStock = true;
+      return;
+    }
+
+    return {
+      ...current,
+      [fromField]: currentStock - item.quantity,
+      [toField]: destinationStock + item.quantity
+    };
+  });
+
+  if (!result.committed) {
+    if (insufficientStock) {
+      throw new Error(
+        `${item.name}: Stock changed. There is no longer enough stock at ${locations[item.from]}.`
+      );
+    }
+
+    throw new Error(`${item.name}: Transfer was not completed.`);
+  }
+
+  // Save the transfer history after stock is successfully updated.
+
+  const transferRecord = {
+    productId: item.id,
+    productName: item.name,
+    productCode: item.code,
+    from: item.from,
+    to: item.to,
+    quantity: item.quantity,
+    date: new Date().toISOString(),
+    timestamp: firebase.database.ServerValue.TIMESTAMP
+  };
+
+  try {
+    await transfersRef.push(transferRecord);
+  } catch (error) {
+    throw new Error(
+      `${item.name}: Stock was transferred, but its history could not be saved.`
+    );
+  }
+}
+
+// ========================================
+// TRANSFER ALL SELECTED PRODUCTS
+// ========================================
+
+transferBtn.addEventListener("click", async () => {
+  hideMessage();
+
+  let selectedTransfers;
+
+  try {
+    selectedTransfers = getSelectedTransfers();
+  } catch (error) {
+    showMessage(error.message, "error");
+    return;
+  }
+
+  const confirmation = confirm(
+    `Transfer ${selectedTransfers.length} selected products?\n\n` +
+    selectedTransfers.map(item =>
+      `${item.name}: ${item.quantity} pcs (${locations[item.from]} → ${locations[item.to]})`
+    ).join("\n")
+  );
+
+  if (!confirmation) return;
+
+  transferBtn.disabled = true;
+  transferBtn.textContent = "Transferring...";
+
+  let completed = 0;
+
+  try {
+    for (const item of selectedTransfers) {
+      await transferProduct(item);
+      completed++;
+    }
+
+    showMessage(
+      `Successfully transferred ${completed} products.`,
+      "success"
+    );
+
+    // Clear selections after a successful bulk transfer.
+
+    document.querySelectorAll(".product-card").forEach(card => {
+      const checkbox = card.querySelector(".product-checkbox");
+
+      checkbox.checked = false;
+      card.classList.remove("selected");
+    });
+
+    updateSummary();
+
+  } catch (error) {
+    if (completed > 0) {
+      showMessage(
+        `${completed} product(s) transferred successfully. The next transfer failed: ${error.message}`,
+        "error"
+      );
+    } else {
+      showMessage(error.message, "error");
+    }
+  } finally {
+    transferBtn.textContent = "Transfer Selected Products";
+    updateSummary();
+  }
+});
+  </script>
+</body>
+</html>
