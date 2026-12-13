@@ -103,7 +103,7 @@ auth.onAuthStateChanged((user) => {
 
         if (data && data.image) {
           const src = data.image.startsWith("AgA")
-            ? `https://byfu-production-fe07.up.railway.app/telegram-image/${data.image}`
+            ? `https://byfu-s-production.up.railway.app/telegram-image/${data.image}`
             : "../products/placeholder.jpg";
 
           imagePreviewDiv.innerHTML = `
@@ -132,7 +132,7 @@ auth.onAuthStateChanged((user) => {
       }
 
       try {
-        const res = await fetch("https://byfu-production-fe07.up.railway.app/send-code", {
+        const res = await fetch("https://byfu-s-production.up.railway.app/send-code", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ botCode })
@@ -164,7 +164,7 @@ auth.onAuthStateChanged((user) => {
       // Check if already verified (optional cache)
       const sessionOk = localStorage.getItem("verifiedBotCode") === botCode;
       if (!sessionOk) {
-        const res = await fetch("https://byfu-production-fe07.up.railway.app/verify-code", {
+        const res = await fetch("https://byfu-s-production.up.railway.app/verify-code", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ botCode, verificationCode })

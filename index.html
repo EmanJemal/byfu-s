@@ -71,7 +71,7 @@
   }
 
   try {
-    const res = await fetch("https://byfu-production-fe07.up.railway.app/verify-code", {
+    const res = await fetch("https://byfu-s-production.up.railway.app/verify-code", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ botCode, verificationCode }) // ✅ sent to /verify-code
@@ -110,7 +110,7 @@
   const adminName = selectedAdmin.value;
 
   try {
-    const res = await fetch("https://byfu-production-fe07.up.railway.app/send-code", {
+    const res = await fetch("https://byfu-s-production.up.railway.app/send-code", {
       method: "POST",
       headers: {
         "Content-Type": "application/json"

@@ -99,7 +99,7 @@
           const productHTML = (purchase.products || []).map(prod => {
             const img = productMap[prod.id]?.image || '../products/placeholder.jpg';
             const imageUrl = img.startsWith('AgA') 
-              ? `https://byfu-production-fe07.up.railway.app/telegram-image/${img}`
+              ? `https://byfu-s-production.up.railway.app/telegram-image/${img}`
               : (img.startsWith('http') ? img : '../products/placeholder.jpg');
   
             allExportRows.push({
@@ -136,7 +136,7 @@
           const screenshots = (purchase.screenshotIds || []).map(id => {
             const code = screenshotMap[id];
             if (!code) return '';
-            const src = `https://byfu-production-fe07.up.railway.app/telegram-image/${code.image}`;
+            const src = `https://byfu-s-production.up.railway.app/telegram-image/${code.image}`;
             return `<img src="${src}" class="screenshot-img" alt="screenshot" />`;
           }).join("");
   

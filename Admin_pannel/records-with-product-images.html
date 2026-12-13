@@ -466,7 +466,7 @@
     const auth = firebase.auth();
 
     // OCR backend endpoint (Railway) — see ocrScreenshotRoute.js for the server side
-    const OCR_ENDPOINT = "https://byfu-production-fe07.up.railway.app/api/ocr-screenshot";
+    const OCR_ENDPOINT = "https://byfu-s-production.up.railway.app/api/ocr-screenshot";
   
     let allPurchaseRows = [];            // Button 1: one row per customer (products combined)
     let allPurchaseRowsByProduct = [];   // Button 2: one row per product
@@ -550,7 +550,7 @@
         const productHTML = purchaseProducts.map(prod => {
           const img = productMap[prod.id]?.image || '../products/placeholder.jpg';
           const imageUrl = img.startsWith('AgA') 
-            ? `https://byfu-production-fe07.up.railway.app/telegram-image/${img}`
+            ? `https://byfu-s-production.up.railway.app/telegram-image/${img}`
             : (img.startsWith('http') ? img : '../products/placeholder.jpg');
   
           return `
@@ -627,7 +627,7 @@
         const screenshots = (purchase.screenshotIds || []).map(id => {
           const code = screenshotMap[id];
           if (!code) return '';
-          const src = `https://byfu-production-fe07.up.railway.app/telegram-image/${code.image}`;
+          const src = `https://byfu-s-production.up.railway.app/telegram-image/${code.image}`;
           const cached = code.ocrResult; // set once runOcr() has run for this screenshot
 
           return `
@@ -752,7 +752,7 @@
           const img = productMap[key].image;
           if (img) {
             productImage = img.startsWith('AgA')
-              ? `https://byfu-production-fe07.up.railway.app/telegram-image/${img}`
+              ? `https://byfu-s-production.up.railway.app/telegram-image/${img}`
               : (img.startsWith('http') ? img : '../products/placeholder.jpg');
           }
           break;
@@ -908,7 +908,7 @@ function transferToExportRow(transfer) {
 
     function resolveProductImage(img) {
       if (!img) return '../products/placeholder.jpg';
-      if (img.startsWith('AgA')) return `https://byfu-production-fe07.up.railway.app/telegram-image/${img}`;
+      if (img.startsWith('AgA')) return `https://byfu-s-production.up.railway.app/telegram-image/${img}`;
       if (img.startsWith('http')) return img;
       return '../products/placeholder.jpg';
     }

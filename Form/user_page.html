@@ -235,7 +235,7 @@ auth.onAuthStateChanged((user) => {
       db.ref(`products/${p.id}`).once('value').then(snapshot => {
         const productData = snapshot.val();
         const image = productData?.image?.startsWith("AgA")
-          ? `https://byfu-production-fe07.up.railway.app/telegram-image/${productData.image}`
+          ? `https://byfu-s-production.up.railway.app/telegram-image/${productData.image}`
           : (productData?.image?.startsWith("http")
               ? productData.image
               : "../products/placeholder.jpg");
@@ -286,7 +286,7 @@ auth.onAuthStateChanged((user) => {
 
           if (data && data.image) {
             const image = data.image.startsWith("AgA")
-              ? `https://byfu-production-fe07.up.railway.app/telegram-image/${data.image}`
+              ? `https://byfu-s-production.up.railway.app/telegram-image/${data.image}`
               : "../products/placeholder.jpg";
             container.innerHTML = `
               <h4>ID: ${id}</h4>

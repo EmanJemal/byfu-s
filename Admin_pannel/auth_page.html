@@ -68,7 +68,7 @@ auth.onAuthStateChanged((user) => {
       }
 
       try {
-        const res = await fetch("https://byfu-production-fe07.up.railway.app/totp/verify", {
+        const res = await fetch("https://byfu-s-production.up.railway.app/totp/verify", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ adminId, code })

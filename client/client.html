@@ -237,7 +237,7 @@ auth.onAuthStateChanged((user) => {
             <div class="products-list">
               ${data.products.map(p => {
                 const imageId = codeToImage[p.code];
-                const imageUrl = imageId ? `https://byfu-production-fe07.up.railway.app/telegram-image/${imageId}` : '../products/placeholder.jpg';
+                const imageUrl = imageId ? `https://byfu-s-production.up.railway.app/telegram-image/${imageId}` : '../products/placeholder.jpg';
   
                 return `
                   <div class="product-item">
@@ -283,7 +283,7 @@ auth.onAuthStateChanged((user) => {
             const img = document.createElement("img");
 
             if (imageId) {
-              img.src = `https://byfu-production-fe07.up.railway.app/telegram-image/${imageId}`;
+              img.src = `https://byfu-s-production.up.railway.app/telegram-image/${imageId}`;
             } else {
               img.src = "../products/placeholder.jpg";
             }

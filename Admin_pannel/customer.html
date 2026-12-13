@@ -90,7 +90,7 @@ db.ref("products").once("value").then(prodSnap => {
 
       // 🔥 IMAGE HANDLING
       const image = product.image?.startsWith("AgA")
-        ? `https://byfu-production-fe07.up.railway.app/telegram-image/${product.image}`
+        ? `https://byfu-s-production.up.railway.app/telegram-image/${product.image}`
         : (product.image?.startsWith("http")
             ? product.image
             : null);
