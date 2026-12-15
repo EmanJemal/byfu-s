@@ -35,7 +35,10 @@
   <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script> <!-- ADD THIS LINE -->
 
 
-  <script>
+  <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
+      import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-auth.js";
+
     const firebaseConfig = {
       apiKey: "AIzaSyBSncXH9TG_q9VyJcn377j7YKESFC-KChI",
       authDomain: "byd-furniture-36585.firebaseapp.com",
@@ -48,6 +51,7 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
 
+    
     // Initialize Firebase first (as usual)
 // Add this code after Firebase initialization
 
