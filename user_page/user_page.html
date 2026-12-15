@@ -51,12 +51,14 @@
     // Initialize Firebase first (as usual)
 // Add this code after Firebase initialization
 
-const auth = firebase.auth();
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
 
-auth.onAuthStateChanged((user) => {
+onAuthStateChanged(auth, (user) => {
   if (!user) {
-    // If not signed in, redirect to login
     window.location.href = "../loginpage.html";
+  } else {
+    console.log("Authenticated:", user.email);
   }
 });
 
