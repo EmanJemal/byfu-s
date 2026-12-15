@@ -499,7 +499,7 @@
     // Redirect if not logged in
     auth.onAuthStateChanged((user) => {
       if (!user) {
-        window.location.href = "../loginpage.html";
+        // window.location.href = "../loginpage.html";
       } else {
         loadAllData(); // load purchases, transfers, and products
       }

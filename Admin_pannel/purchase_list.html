@@ -70,7 +70,7 @@
     // Redirect if not logged in
     auth.onAuthStateChanged((user) => {
       if (!user) {
-        window.location.href = "../loginpage.html";
+        // window.location.href = "../loginpage.html";
       } else {
         loadPurchases(); // only load after auth
       }
