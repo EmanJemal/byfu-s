@@ -52,17 +52,16 @@
     messagingSenderId: "133527815399",
     appId: "1:133527815399:web:8ef671206d0478824ece42"
   };
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-auth.js";
 
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
+onAuthStateChanged(auth, (user) => {
+  if (!user) {
+    window.location.replace("../loginpage.html");
+  } else {
+    console.log("Authenticated:", user.email);
+  }
+});
 
-  onAuthStateChanged(auth, (user) => {
-    if (!user) {
-      window.location.replace("../loginpage.html");
-    } else {
-      console.log("Authenticated:", user.email);
-    }
-  });
 
     const usersContainer = document.getElementById("usersContainer");
     const loader = document.getElementById("loader");
