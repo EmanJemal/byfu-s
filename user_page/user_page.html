@@ -67,25 +67,7 @@
     const usersContainer = document.getElementById("usersContainer");
     const loader = document.getElementById("loader");
 
-    function createUserBox(name, product, fullPayment, purchaseDat, qabd, date) {
-      const div = document.createElement("div");
-      div.className = "user";
-      div.innerHTML = `
-        <h1>${name}</h1>
-        <h2>${productNames}</h2>
-                <h3>${date}</h3>
-        <!-- <h3>${fullPayment ? "Full Payment" : "Half Payment"}</h2> -->
-      `;
 
-      // 👉 Log full purchase data on click
-      div.addEventListener("click", () => {
-        localStorage.setItem("selectedPurchase", JSON.stringify(purchaseData));
-        window.location.href = "../client/client.html";
-      });
-
-
-      usersContainer.appendChild(div);
-    }
 
     function createAddButtons() {
       const addUser = document.createElement("a");
