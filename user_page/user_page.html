@@ -172,9 +172,10 @@ function toTime(d) {
 const purchases = Object.entries(data)
   .map(([key, purchase]) => ({ ...purchase, key }))
   .sort((a, b) =>
-    (toTime(b.date) - toTime(a.date)) ||   // newest date first
-    (a.key < b.key ? 1 : -1)               // same day: newest entry first
-  );
+    (toTime(b.date) - toTime(a.date)) ||
+    (a.key < b.key ? 1 : -1)
+  )
+  .slice(0, 5); // Display only the latest 5 sales
 
     createAddButtons();
 
