@@ -38,10 +38,6 @@
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
 
-  import {
-    getAuth
-  } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-auth.js";
-
   const firebaseConfig = {
     apiKey: "AIzaSyBSncXH9TG_q9VyJcn377j7YKESFC-KChI",
     authDomain: "byd-furniture-36585.firebaseapp.com",
@@ -51,8 +47,20 @@
     messagingSenderId: "133527815399",
     appId: "1:133527815399:web:8ef671206d0478824ece42"
   };
-import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-auth.js";
+import { getApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
 
+import {
+  getAuth,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/9.22.2/firebase-auth.js";
+
+// Get existing Firebase app
+const app = getApp();
+
+// Define auth
+const auth = getAuth(app);
+
+// Check login
 onAuthStateChanged(auth, (user) => {
   if (!user) {
     window.location.replace("../loginpage.html");
